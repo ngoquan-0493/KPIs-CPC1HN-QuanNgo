@@ -7,6 +7,7 @@ import type { Employee } from "@/lib/current-employee";
 import {
   gopTheoSanPham,
   nhanQuy,
+  nhanThucHien,
   normCode,
   quyHienTai,
   tinhTrangThai,
@@ -80,6 +81,8 @@ export default async function MucTieuQuySection({
   const nhanKy = cfg ? nhanQuy(cfg.nam, cfg.quy) : "";
   const goc = cfg ? { nam: cfg.quy_goc_nam, quy: cfg.quy_goc } : null;
   const nhanTruoc = goc ? nhanQuy(goc.nam, goc.quy) : "";
+  const themThang = cfg?.them_thang ?? 0;
+  const nhanTH = cfg ? nhanThucHien(cfg.nam, cfg.quy, themThang) : "";
 
   const pctThoiGian = meta?.pct_thoi_gian ?? 0;
   const daKetThuc = meta?.da_ket_thuc ?? false;
@@ -98,7 +101,7 @@ export default async function MucTieuQuySection({
   };
 
   const moTa = cfg
-    ? `${nhanKy} so với ${nhanTruoc} · tăng tối thiểu ${cfg.ty_le_tang}% · ${
+    ? `${nhanKy} so với ${nhanTruoc} · tăng tối thiểu ${cfg.ty_le_tang}%${themThang > 0 ? ` · thực hiện tính từ ${nhanTH.replace(nhanKy + " ", "").replace(/[()+]/g, "")} đến hết quý` : ""} · ${
         daKetThuc ? "quý đã kết thúc" : `đã qua ${Math.round(pctThoiGian * 100)}% thời gian`
       }${ssView ? ` · Nhóm ${ssNames[ssView] ?? ssView}` : " · Toàn ASM"}`
     : "Theo dõi sản lượng từng sản phẩm so với quý trước";
@@ -190,7 +193,7 @@ export default async function MucTieuQuySection({
           </div>
 
           <MucTieuBang
-            key={`${cfg.nam}-${cfg.quy}-${ssView ?? "all"}-${cfg.ty_le_tang}-${co.length}-${loaiTru.length}`}
+            key={`${cfg.nam}-${cfg.quy}-${ssView ?? "all"}-${cfg.ty_le_tang}-${themThang}-${co.length}-${loaiTru.length}`}
             nam={cfg.nam}
             quy={cfg.quy}
             ssView={ssView}
@@ -199,6 +202,7 @@ export default async function MucTieuQuySection({
             pctThoiGian={pctThoiGian}
             daKetThuc={daKetThuc}
             nhanKy={nhanKy}
+            nhanTH={nhanTH}
             nhanTruoc={nhanTruoc}
             co={co}
             moi={moi}

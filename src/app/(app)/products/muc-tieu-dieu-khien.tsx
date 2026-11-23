@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { Badge, Card } from "@/components/ui";
 import { nhanQuy, fmtNgay, type CauHinhQuy } from "@/lib/muc-tieu-quy";
-import { taoNhapMucTieuQuy, capNhatTyLeMucTieuQuy, chotMucTieuQuy } from "./muc-tieu-actions";
+import { taoNhapMucTieuQuy, capNhatTyLeMucTieuQuy, capNhatThemThangMucTieuQuy, chotMucTieuQuy } from "./muc-tieu-actions";
 
 type Ky = { nam: number; quy: number; trang_thai: "nhap" | "chot" };
 
@@ -119,6 +119,22 @@ export default function MucTieuDieuKhien({
               >
                 Áp dụng
               </button>
+              <label className="flex items-center gap-1.5 text-sm text-slate-600">
+                Tính thêm
+                <select
+                  value={cfg.them_thang ?? 0}
+                  disabled={isPending}
+                  onChange={(e) =>
+                    chay(() => capNhatThemThangMucTieuQuy({ nam: cfg.nam, quy: cfg.quy, them: Number(e.target.value) }))
+                  }
+                  className="cursor-pointer rounded-lg border border-slate-200 bg-white px-2 py-1 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
+                >
+                  <option value={0}>0 tháng</option>
+                  <option value={1}>1 tháng</option>
+                  <option value={2}>2 tháng</option>
+                </select>
+                cuối quý trước vào thực hiện
+              </label>
               <button
                 disabled={isPending}
                 onClick={() =>
@@ -151,7 +167,7 @@ export default function MucTieuDieuKhien({
       {loi && <p className="mt-3 rounded-lg bg-red-50 p-2.5 text-sm text-red-700">{loi}</p>}
       {cfg && nhap && (
         <p className="mt-3 text-xs text-slate-500">
-          Bản nháp: bạn có thể loại trừ sản phẩm, kiểm tra số liệu và đổi tỷ lệ tăng. Sau khi chốt, mục tiêu được khóa và
+          Bản nháp: bạn có thể loại trừ sản phẩm, kiểm tra số liệu, đổi tỷ lệ tăng và số tháng cuối quý trước tính thêm vào thực hiện (mục tiêu không đổi). Sau khi chốt, mục tiêu được khóa và
           không đổi theo dữ liệu lịch sử nữa.
         </p>
       )}

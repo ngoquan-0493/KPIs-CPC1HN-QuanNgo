@@ -65,6 +65,7 @@ export default function MucTieuBang({
   pctThoiGian,
   daKetThuc,
   nhanKy,
+  nhanTH,
   nhanTruoc,
   co,
   moi,
@@ -79,6 +80,7 @@ export default function MucTieuBang({
   pctThoiGian: number;
   daKetThuc: boolean;
   nhanKy: string;
+  nhanTH: string;
   nhanTruoc: string;
   co: SanPhamGop[];
   moi: SanPhamGop[];
@@ -186,7 +188,7 @@ export default function MucTieuBang({
                 <th className="sticky left-0 z-10 bg-slate-50 px-4 py-2.5">Sản phẩm</th>
                 <th className="px-3 py-2.5 text-right">TH {nhanTruoc}</th>
                 <th className="px-3 py-2.5 text-right">Mục tiêu {nhanKy}</th>
-                <th className="px-3 py-2.5 text-right">TH {nhanKy}</th>
+                <th className="px-3 py-2.5 text-right">TH {nhanTH}</th>
                 <th className="px-3 py-2.5">% đạt</th>
                 <th className="px-3 py-2.5 text-right">Còn lại</th>
                 <th className="px-3 py-2.5">Trạng thái</th>
@@ -278,7 +280,7 @@ export default function MucTieuBang({
                             p={p}
                             ssView={ssView}
                             st={st}
-                            nhanKy={nhanKy}
+                            nhanTH={nhanTH}
                             nhanTruoc={nhanTruoc}
                             pctThoiGian={pctThoiGian}
                             daKetThuc={daKetThuc}
@@ -308,7 +310,7 @@ export default function MucTieuBang({
               <tr className="text-left text-xs font-semibold text-slate-500">
                 <th className="py-1.5">Sản phẩm</th>
                 <th className="py-1.5">SS</th>
-                <th className="py-1.5 text-right">TH {nhanKy}</th>
+                <th className="py-1.5 text-right">TH {nhanTH}</th>
               </tr>
             </thead>
             <tbody>
@@ -366,7 +368,7 @@ function ChiTiet({
   p,
   ssView,
   st,
-  nhanKy,
+  nhanTH,
   nhanTruoc,
   pctThoiGian,
   daKetThuc,
@@ -377,7 +379,7 @@ function ChiTiet({
   p: SanPhamGop;
   ssView: string | null;
   st: LapDonState | undefined;
-  nhanKy: string;
+  nhanTH: string;
   nhanTruoc: string;
   pctThoiGian: number;
   daKetThuc: boolean;
@@ -405,7 +407,7 @@ function ChiTiet({
                 <th className="py-1">SS</th>
                 <th className="py-1 text-right">TH {nhanTruoc}</th>
                 <th className="py-1 text-right">Mục tiêu</th>
-                <th className="py-1 text-right">TH {nhanKy}</th>
+                <th className="py-1 text-right">TH {nhanTH}</th>
                 <th className="py-1 pl-4">% đạt</th>
                 <th className="py-1 text-right">Còn lại</th>
                 <th className="py-1 pl-4">Trạng thái</th>
@@ -471,7 +473,7 @@ function ChiTiet({
                   <th className="py-1.5">NV</th>
                   <th className="py-1.5 text-right">SL {nhanTruoc} (đơn / tháng)</th>
                   <th className="py-1.5 text-right">Mục tiêu</th>
-                  <th className="py-1.5 text-right">TH {nhanKy}</th>
+                  <th className="py-1.5 text-right">TH {nhanTH}</th>
                   <th className="py-1.5 pl-4">% đạt</th>
                   <th className="py-1.5 text-right">Còn lại</th>
                   <th className="py-1.5 pl-4">Mua gần nhất</th>

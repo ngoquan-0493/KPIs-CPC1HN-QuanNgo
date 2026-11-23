@@ -55,6 +55,22 @@ export async function capNhatTyLeMucTieuQuy(input: { nam: number; quy: number; t
   }
 }
 
+export async function capNhatThemThangMucTieuQuy(input: { nam: number; quy: number; them: number }): Promise<{ error?: string }> {
+  try {
+    const supabase = await createClient();
+    const { error } = await supabase.rpc("cap_nhat_them_thang_muc_tieu_quy", {
+      p_nam: input.nam,
+      p_quy: input.quy,
+      p_them: input.them,
+    });
+    if (error) return { error: thongBao(error) };
+    lamMoi();
+    return {};
+  } catch (e) {
+    return { error: thongBao(e) };
+  }
+}
+
 export async function loaiTruSanPhamQuy(input: {
   nam: number;
   quy: number;

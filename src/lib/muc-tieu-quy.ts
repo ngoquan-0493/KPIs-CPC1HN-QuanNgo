@@ -8,6 +8,8 @@ export type CauHinhQuy = {
   quy_goc_nam: number;
   quy_goc: number;
   ty_le_tang: number;
+  /** So thang cuoi cua quy truoc duoc tinh them vao THUC HIEN quy nay (vd Q4 = 1 -> them thang 9). */
+  them_thang?: number;
   trang_thai: "nhap" | "chot";
   tao_luc: string;
   chot_luc: string | null;
@@ -20,6 +22,7 @@ export type MetaQuy = {
   da_ket_thuc: boolean;
   tong_cap: number;
   cap_chua_lap: number;
+  them_thang?: number;
 };
 
 // 1 dong = 1 (SS, san pham). muc_tieu = null va moi = true khi SS ban san pham nay nhung quy truoc khong co (khong ap dung).
@@ -92,6 +95,14 @@ export function normCode(code: string | null | undefined) {
 
 export function nhanQuy(nam: number, quy: number) {
   return `Q${quy}/${nam}`;
+}
+
+// Nhan cot "thuc hien": Q4/2026 hoac Q4/2026 (+T9) khi tinh them thang cuoi quy truoc.
+export function nhanThucHien(nam: number, quy: number, them: number) {
+  if (!them || them <= 0) return nhanQuy(nam, quy);
+  const cuoi = quy === 1 ? 12 : 3 * (quy - 1);
+  const dau = cuoi - them + 1;
+  return `${nhanQuy(nam, quy)} (+${dau === cuoi ? `T${cuoi}` : `T${dau}-${cuoi}`})`;
 }
 
 export function quyTruoc(nam: number, quy: number) {
