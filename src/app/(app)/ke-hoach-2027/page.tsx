@@ -1,0 +1,176 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/server";
+import { getCurrentEmployee } from "@/lib/current-employee";
+import { Card, EmptyState, PageHeader } from "@/components/ui";
+import { so, TABS, tang, thoiGianQuy, trieu, type DongBo, type DongGom, type DongKh, type LichSu, type MaTran, type ThamSo, type ThietLap, type TongQuan } from "@/lib/ke-hoach-2027";
+import BangChiTiet from "./bang-chi-tiet";
+import BangGom from "./bang-gom";
+import BoLoc from "./bo-loc";
+import MaTranTab from "./ma-tran";
+import ThemDong from "./them-dong";
+import ThietLapTab from "./thiet-lap";
+import TongQuanTab from "./tong-quan";
+import TrangThaiDongBo from "./trang-thai-dong-bo";
+
+// Ke hoach 2027 theo khach hang x san pham. Moi so lieu lay tu RPC kh27_* (quyen xem/sua kiem tra trong Postgres).
+// Google Sheet <-> Supabase do n8n workflow "20 - Kế hoạch 2027 đồng bộ" chay moi phut.
+
+const CO_TRANG = 50;
+
+function taoUrl(sp: ThamSo) {
+  return (thay: Record<string, string>) => {
+    const p = new URLSearchParams();
+    for (const [k, v] of Object.entries({ ...sp, trang: "", ...thay })) if (v) p.set(k, v);
+    return `/ke-hoach-2027?${p.toString()}`;
+  };
+}
+
+function PhanTrang({ tong, trang, co, url }: { tong: number; trang: number; co: number; url: (t: Record<string, string>) => string }) {
+  const cuoi = Math.max(1, Math.ceil(tong / co));
+  if (cuoi <= 1) return null;
+  const nut = "rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:border-slate-300";
+  return (
+    <div className="mt-4 flex items-center justify-between text-sm text-slate-500">
+      <span>
+        Trang {trang} trên {cuoi}
+      </span>
+      <span className="flex gap-2">
+        {trang > 1 && (
+          <Link className={nut} href={url({ trang: String(trang - 1) })}>
+            Trang trước
+          </Link>
+        )}
+        {trang < cuoi && (
+          <Link className={nut} href={url({ trang: String(trang + 1) })}>
+            Trang sau
+          </Link>
+        )}
+      </span>
+    </div>
+  );
+}
+
+async function NoiDung({ sp, tab, viTri }: { sp: ThamSo; tab: string; viTri: string }) {
+  const supabase = await createClient();
+  const laAsm = viTri === "ASM";
+  const duocSua = laAsm || viTri === "SS";
+  const url = taoUrl({ ...sp, tab });
+  const trang = Math.max(1, Math.floor(Number(sp.trang)) || 1);
+  const f = { ss: sp.ss, nv: sp.nv, nhom: sp.nhom, kenh: sp.kenh, loai: sp.loai, tt: sp.tt, tay: tab === "chi-tiet" ? sp.tay : undefined, q: sp.q, sap: sp.sap, khach: sp.khach, sp: sp.sp };
+
+  const layTab = () => {
+    if (tab === "chi-tiet") return supabase.rpc("kh27_ds", { f, p_trang: trang, p_co: CO_TRANG });
+    if (tab === "nhan-vien" || tab === "san-pham" || tab === "khach-hang")
+      return supabase.rpc("kh27_gom", { f, p_theo: tab === "nhan-vien" ? "nv" : tab === "san-pham" ? "sp" : "khach", p_trang: trang, p_co: tab === "khach-hang" ? CO_TRANG : 300 });
+    if (tab === "ma-tran") return supabase.rpc("kh27_ma_tran", { f, p_trang: trang, p_co: CO_TRANG });
+    if (tab === "thiet-lap") return supabase.rpc("kh27_ds_tl");
+    return Promise.resolve({ data: null, error: null });
+  };
+  const [tqRes, tabRes, lsRes] = await Promise.all([
+    supabase.rpc("kh27_tong_quan", { f: tab === "tong-quan" ? f : {} }),
+    layTab(),
+    tab === "thiet-lap" ? supabase.rpc("kh27_lich_su", { p_co: 100 }) : Promise.resolve({ data: null, error: null }),
+  ]);
+  const loi = tqRes.error?.message ?? tabRes.error?.message ?? (tqRes.data as TongQuan | null)?.loi;
+  if (loi || !tqRes.data) return <Card className="text-sm text-red-700">Chưa tải được kế hoạch: {loi ?? "không có dữ liệu"}. Tải lại trang sau ít phút.</Card>;
+
+  const tq = tqRes.data as TongQuan;
+  const nv = tq.nv ?? [];
+  const coSo = Number(tq.tl.so_dong_th ?? 0) > 0;
+  const d = { tyLe: thoiGianQuy(tq.tl.ngay_chot ?? "2027-01-01").tyLe, coSo, tl: tq.tl };
+  const loc = <BoLoc key={sp.q ?? ""} nv={nv} laAsm={laAsm} chiTiet={tab === "chi-tiet"} coSo={coSo} />;
+
+  if (tab === "thiet-lap") return <ThietLapTab tl={(tabRes.data ?? []) as ThietLap[]} ls={(lsRes.data ?? []) as LichSu[]} />;
+
+  if (tab === "chi-tiet") {
+    const r = tabRes.data as { tong: number; md: number; du: number; ds: DongKh[] };
+    return (
+      <>
+        {duocSua && (
+          <div className="mb-3">
+            <ThemDong nv={nv} />
+          </div>
+        )}
+        {loc}
+        <p className="mb-3 text-sm text-slate-500">
+          {so(r.tong)} dòng, mục tiêu 2027 {trieu(r.md)} triệu, {tang(r.md, r.du)} so với 2026 ước cả năm.
+          {duocSua && " Để trống ô SL 2027 thì hệ thống dùng mục tiêu tính sẵn."}
+        </p>
+        {r.ds.length ? <BangChiTiet ds={r.ds} nv={nv} duocSua={duocSua} coSo={coSo} /> : <EmptyState>Không có dòng nào khớp bộ lọc.</EmptyState>}
+        <PhanTrang tong={r.tong} trang={trang} co={CO_TRANG} url={url} />
+      </>
+    );
+  }
+  if (tab === "nhan-vien" || tab === "san-pham" || tab === "khach-hang") {
+    const r = tabRes.data as { tong: number; ds: DongGom[] };
+    return (
+      <>
+        {loc}
+        {r.ds.length ? <BangGom theo={tab === "nhan-vien" ? "nv" : tab === "san-pham" ? "sp" : "khach"} ds={r.ds} laAsm={laAsm} d={d} url={url} /> : <EmptyState>Không có dòng nào khớp bộ lọc.</EmptyState>}
+        {tab === "khach-hang" && <PhanTrang tong={r.tong} trang={trang} co={CO_TRANG} url={url} />}
+      </>
+    );
+  }
+  if (tab === "ma-tran") {
+    const r = tabRes.data as MaTran;
+    return (
+      <>
+        {loc}
+        {r.ds.length ? <MaTranTab mt={r} url={url} /> : <EmptyState>Không có khách nào khớp bộ lọc.</EmptyState>}
+        <PhanTrang tong={r.tong} trang={trang} co={CO_TRANG} url={url} />
+      </>
+    );
+  }
+  return (
+    <>
+      {loc}
+      <TongQuanTab tq={tq} url={url} />
+    </>
+  );
+}
+
+async function DongBoHeader({ laAsm }: { laAsm: boolean }) {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("kh27_dong_bo_tt");
+  return <TrangThaiDongBo db={(data ?? null) as DongBo} laAsm={laAsm} />;
+}
+
+export default async function KeHoach2027Page({ searchParams }: { searchParams: Promise<ThamSo> }) {
+  const sp = await searchParams;
+  const employee = await getCurrentEmployee();
+  if (!employee) return null;
+  const viTri = employee["Vị trí"];
+  const laAsm = viTri === "ASM";
+  const tabs = TABS.filter((t) => t.key !== "thiet-lap" || laAsm);
+  const tab = tabs.find((t) => t.key === sp.tab)?.key ?? "tong-quan";
+  const url = taoUrl(sp);
+  return (
+    <div className="mx-auto max-w-[1600px] p-6 lg:p-8">
+      <PageHeader
+        title="Kế hoạch 2027"
+        description="Độ phủ, sản lượng và doanh thu theo từng khách hàng, sản phẩm"
+        actions={
+          <Suspense fallback={null}>
+            <DongBoHeader laAsm={laAsm} />
+          </Suspense>
+        }
+      />
+      <nav className="mb-5 flex gap-1.5 overflow-x-auto pb-1" aria-label="Các phần của kế hoạch">
+        {tabs.map((t) => (
+          <Link
+            key={t.key}
+            href={url({ tab: t.key })}
+            aria-current={t.key === tab ? "page" : undefined}
+            className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${t.key === tab ? "bg-blue-700 text-white shadow-sm" : "text-slate-600 hover:bg-slate-100"}`}
+          >
+            {t.label}
+          </Link>
+        ))}
+      </nav>
+      <Suspense key={JSON.stringify(sp)} fallback={<div className="h-64 animate-pulse rounded-2xl bg-slate-100" />}>
+        <NoiDung sp={sp} tab={tab} viTri={viTri} />
+      </Suspense>
+    </div>
+  );
+}

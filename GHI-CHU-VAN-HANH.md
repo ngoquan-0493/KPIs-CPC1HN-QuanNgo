@@ -973,3 +973,12 @@ không), sau đó nhờ user xoá thư mục `_to_delete` khi xong việc. Các 
 - **50,9% số dòng HĐ còn hiệu lực chưa giao lần nào** (TH = 0).
 - Top dư: BV TNH Việt Yên 95,7 tỷ (mới giao 0,04%), BV TW Thái Nguyên 73,1
   tỷ, BVĐK QT Hải Phòng - Vĩnh Bảo 34,6 tỷ.
+
+## 17. Kế hoạch 2027 (10/12/2026)
+
+- Trang `/ke-hoach-2027`, code ở `src/app/(app)/ke-hoach-2027/` và `src/lib/ke-hoach-2027.ts`. Mọi số liệu lấy từ RPC `kh27_*`;
+  công thức nằm trong view `v_kh27`, không tính lại ở web.
+- Đồng bộ hai chiều với Google Sheet do n8n workflow "20 - Kế hoạch 2027 đồng bộ Google Sheet - Supabase - web" chạy mỗi phút.
+  Supabase là nguồn gốc. Cột BH (ID) trên trang Kế hoạch không được xoá hoặc sửa.
+- Quyền: ASM sửa tất cả, SS sửa nhóm mình, NVKD chỉ xem dòng của mình (kiểm tra trong Postgres).
+- Chi tiết: project doc `claude/ke-hoach-2027-dong-bo-sheet-supabase-web.md`.
