@@ -8,7 +8,7 @@ import { boDong, suaDong } from "./actions";
 
 const O = "rounded-lg border border-slate-200 bg-amber-50/60 px-2 py-1 text-sm outline-none focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/20 disabled:opacity-60";
 
-function Dong({ goc, nv, duocSua, coSo }: { goc: DongKh; nv: Nv[]; duocSua: boolean; coSo: boolean }) {
+function Dong({ goc, nv, duocSua, coSo, dauNhom }: { goc: DongKh; nv: Nv[]; duocSua: boolean; coSo: boolean; dauNhom: boolean }) {
   const router = useRouter();
   const [r, setR] = useState(goc);
   const [sl, setSl] = useState(goc.sl_tay == null ? "" : String(goc.sl_tay));
@@ -42,13 +42,19 @@ function Dong({ goc, nv, duocSua, coSo }: { goc: DongKh; nv: Nv[]; duocSua: bool
 
   const boDuoc = duocSua && !(r.sl26 && r.sl26 > 0);
   return (
-    <tr className={`border-t border-slate-100 align-top text-slate-700 ${dang ? "opacity-60" : ""}`}>
+    <tr className={`${dauNhom ? "border-t-2 border-slate-200" : "border-t border-slate-100"} align-top text-slate-700 ${dang ? "opacity-60" : ""}`}>
       <td className="min-w-56 px-3 py-2">
-        <p className="font-medium text-slate-900">{r.ten_khach ?? r.ma_khach}</p>
-        <p className="text-xs text-slate-400">
-          {r.ma_khach}
-          {r.tinh ? `, ${r.tinh}` : ""}
-        </p>
+        {dauNhom ? (
+          <>
+            <p className="font-medium text-slate-900">{r.ten_khach ?? r.ma_khach}</p>
+            <p className="text-xs text-slate-400">
+              {r.ma_khach}
+              {r.tinh ? `, ${r.tinh}` : ""}
+            </p>
+          </>
+        ) : (
+          <p className="text-xs text-slate-300">{r.ma_khach}</p>
+        )}
       </td>
       <td className="min-w-52 px-3 py-2">
         <p>{r.ten_sp ?? r.ma_sp}</p>
@@ -202,8 +208,15 @@ export default function BangChiTiet({ ds, nv, duocSua, coSo }: { ds: DongKh[]; n
             </tr>
           </thead>
           <tbody>
-            {ds.map((r) => (
-              <Dong key={`${r.id}|${r.sl_tay}|${r.quy_mo}|${r.ma_nv}|${r.mt}|${r.tq}`} goc={r} nv={nv} duocSua={duocSua} coSo={coSo} />
+            {ds.map((r, i) => (
+              <Dong
+                key={`${r.id}|${r.sl_tay}|${r.quy_mo}|${r.ma_nv}|${r.mt}|${r.tq}`}
+                goc={r}
+                nv={nv}
+                duocSua={duocSua}
+                coSo={coSo}
+                dauNhom={i === 0 || ds[i - 1].ma_khach !== r.ma_khach}
+              />
             ))}
           </tbody>
         </table>

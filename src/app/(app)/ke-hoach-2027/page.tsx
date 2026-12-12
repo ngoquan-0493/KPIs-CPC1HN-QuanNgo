@@ -17,6 +17,7 @@ import TrangThaiDongBo from "./trang-thai-dong-bo";
 // Google Sheet <-> Supabase do n8n workflow "20 - Kế hoạch 2027 đồng bộ" chay moi phut.
 
 const CO_TRANG = 50;
+const CO_TRANG_CHI_TIET = 200;
 
 function taoUrl(sp: ThamSo) {
   return (thay: Record<string, string>) => {
@@ -26,12 +27,12 @@ function taoUrl(sp: ThamSo) {
   };
 }
 
-function PhanTrang({ tong, trang, co, url }: { tong: number; trang: number; co: number; url: (t: Record<string, string>) => string }) {
+function PhanTrang({ tong, trang, co, url, tren }: { tong: number; trang: number; co: number; url: (t: Record<string, string>) => string; tren?: boolean }) {
   const cuoi = Math.max(1, Math.ceil(tong / co));
   if (cuoi <= 1) return null;
   const nut = "rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:border-slate-300";
   return (
-    <div className="mt-4 flex items-center justify-between text-sm text-slate-500">
+    <div className={`${tren ? "mb-3" : "mt-4"} flex items-center justify-between text-sm text-slate-500`}>
       <span>
         Trang {trang} trên {cuoi}
       </span>
@@ -60,7 +61,7 @@ async function NoiDung({ sp, tab, viTri }: { sp: ThamSo; tab: string; viTri: str
   const f = { ss: sp.ss, nv: sp.nv, nhom: sp.nhom, kenh: sp.kenh, loai: sp.loai, tt: sp.tt, tay: tab === "chi-tiet" ? sp.tay : undefined, q: sp.q, sap: sp.sap, khach: sp.khach, sp: sp.sp };
 
   const layTab = () => {
-    if (tab === "chi-tiet") return supabase.rpc("kh27_ds", { f, p_trang: trang, p_co: CO_TRANG });
+    if (tab === "chi-tiet") return supabase.rpc("kh27_ds", { f, p_trang: trang, p_co: CO_TRANG_CHI_TIET });
     if (tab === "nhan-vien" || tab === "san-pham" || tab === "khach-hang")
       return supabase.rpc("kh27_gom", { f, p_theo: tab === "nhan-vien" ? "nv" : tab === "san-pham" ? "sp" : "khach", p_trang: trang, p_co: tab === "khach-hang" ? CO_TRANG : 300 });
     if (tab === "ma-tran") return supabase.rpc("kh27_ma_tran", { f, p_trang: trang, p_co: CO_TRANG });
@@ -84,7 +85,8 @@ async function NoiDung({ sp, tab, viTri }: { sp: ThamSo; tab: string; viTri: str
   if (tab === "thiet-lap") return <ThietLapTab tl={(tabRes.data ?? []) as ThietLap[]} ls={(lsRes.data ?? []) as LichSu[]} />;
 
   if (tab === "chi-tiet") {
-    const r = tabRes.data as { tong: number; md: number; du: number; ds: DongKh[] };
+    const r = tabRes.data as { tong: number; so_khach: number; md: number; du: number; ds: DongKh[] };
+    const tu = (trang - 1) * CO_TRANG_CHI_TIET + 1;
     return (
       <>
         {duocSua && (
@@ -94,11 +96,13 @@ async function NoiDung({ sp, tab, viTri }: { sp: ThamSo; tab: string; viTri: str
         )}
         {loc}
         <p className="mb-3 text-sm text-slate-500">
-          {so(r.tong)} dòng, mục tiêu 2027 {trieu(r.md)} triệu, {tang(r.md, r.du)} so với 2026 ước cả năm.
+          {so(r.so_khach)} khách, {so(r.tong)} dòng, mục tiêu 2027 {trieu(r.md)} triệu, {tang(r.md, r.du)} so với 2026 ước cả năm.
+          {r.tong > CO_TRANG_CHI_TIET && ` Đang xem dòng ${so(tu)} đến ${so(Math.min(r.tong, tu + CO_TRANG_CHI_TIET - 1))}, bấm Trang sau để xem tiếp.`}
           {duocSua && " Để trống ô SL 2027 thì hệ thống dùng mục tiêu tính sẵn."}
         </p>
+        <PhanTrang tong={r.tong} trang={trang} co={CO_TRANG_CHI_TIET} url={url} tren />
         {r.ds.length ? <BangChiTiet ds={r.ds} nv={nv} duocSua={duocSua} coSo={coSo} /> : <EmptyState>Không có dòng nào khớp bộ lọc.</EmptyState>}
-        <PhanTrang tong={r.tong} trang={trang} co={CO_TRANG} url={url} />
+        <PhanTrang tong={r.tong} trang={trang} co={CO_TRANG_CHI_TIET} url={url} />
       </>
     );
   }

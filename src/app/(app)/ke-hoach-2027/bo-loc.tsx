@@ -72,7 +72,8 @@ export default function BoLoc({ nv, laAsm, chiTiet, coSo }: { nv: Nv[]; laAsm: b
       {coSo && chon("tt", "Trạng thái quý", TRANG_THAI.map((k) => [k, k]))}
       {chiTiet && chon("tay", "Mọi cách đặt", [["1", "Đã nhập tay"]])}
       {chiTiet &&
-        chon("sap", "Xếp: mục tiêu lớn nhất", [
+        chon("sap", "Xếp: theo khách, doanh thu lớn trước", [
+          ["md", "Xếp: dòng mục tiêu lớn nhất"],
           ["tang", "Xếp: tăng nhiều nhất"],
           ["giam", "Xếp: giảm nhiều nhất"],
           ["dt26", "Xếp: doanh thu 2026"],
