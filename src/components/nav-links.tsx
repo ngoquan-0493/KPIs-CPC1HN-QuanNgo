@@ -19,9 +19,15 @@ const NAV = [
 export default function NavLinks({
   viTri,
   variant = "sidebar",
+  collapsed = false,
+  onNavigate,
 }: {
   viTri?: string | null;
   variant?: "sidebar" | "bottom";
+  // Chi dung cho variant "sidebar": thu gon thanh dai icon + callback khi bam
+  // chon muc (de sidebar tu thu gon sau khi dieu huong).
+  collapsed?: boolean;
+  onNavigate?: () => void;
 }) {
   const pathname = usePathname();
   // NVKD chi xem du lieu ca nhan (RLS da gioi han) - trang "Doi nhom" hien
@@ -58,7 +64,7 @@ export default function NavLinks({
   }
 
   return (
-    <nav className="flex-1 space-y-1 px-3 py-2">
+    <nav className={`flex-1 space-y-1 overflow-y-auto py-2 ${collapsed ? "px-2" : "px-3"}`}>
       {items.map((item) => {
         const active = pathname.startsWith(item.href);
         const Icon = item.icon;
@@ -66,7 +72,12 @@ export default function NavLinks({
           <Link
             key={item.href}
             href={item.href}
-            className={`group relative flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
+            onClick={onNavigate}
+            title={collapsed ? item.label : undefined}
+            aria-label={collapsed ? item.label : undefined}
+            className={`group relative flex items-center rounded-xl py-2.5 text-sm font-medium transition-colors ${
+              collapsed ? "justify-center px-0" : "gap-2.5 px-3"
+            } ${
               active
                 ? "bg-blue-50 text-blue-800"
                 : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
@@ -80,7 +91,7 @@ export default function NavLinks({
                 active ? "text-blue-700" : "text-slate-400 group-hover:text-slate-500"
               }`}
             />
-            {item.label}
+            {!collapsed && item.label}
           </Link>
         );
       })}

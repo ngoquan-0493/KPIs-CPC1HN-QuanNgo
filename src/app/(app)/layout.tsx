@@ -1,6 +1,8 @@
+import { cookies } from "next/headers";
 import { getCurrentEmployee } from "@/lib/current-employee";
 import SignOutButton from "@/components/sign-out-button";
 import NavLinks from "@/components/nav-links";
+import AppSidebar from "@/components/app-sidebar";
 import { Avatar } from "@/components/ui";
 import { IconSparkles } from "@/components/icons";
 
@@ -27,35 +29,17 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   }
 
   const employeeName = employee["Tên nhân viên"] ?? "Người dùng";
+  const sidebarCollapsed = (await cookies()).get("sidebar_collapsed")?.value === "1";
 
   return (
     <div className="flex min-h-screen flex-col lg:flex-row">
       {/* Sidebar desktop - an hoan toan tren man hinh nho hon lg (dien thoai/
           tablet doc), thay bang top bar + bottom nav ben duoi. */}
-      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-slate-200/80 bg-white/90 backdrop-blur-sm lg:flex">
-        <div className="flex items-center gap-2.5 px-5 py-5">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-800 to-blue-600 text-white shadow-sm">
-            <IconSparkles className="h-5 w-5" />
-          </span>
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-slate-900">Bán hàng &amp; KPI</p>
-            <p className="truncate text-[11px] text-slate-400">Sales performance hub</p>
-          </div>
-        </div>
-
-        <NavLinks viTri={employee["Vị trí"]} />
-
-        <div className="border-t border-slate-100 p-3">
-          <div className="flex items-center gap-2.5 rounded-xl px-2 py-2">
-            <Avatar name={employeeName} />
-            <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-slate-900">{employeeName}</p>
-              <p className="truncate text-xs text-slate-400">{employee["Vị trí"]}</p>
-            </div>
-          </div>
-          <SignOutButton />
-        </div>
-      </aside>
+      <AppSidebar
+        employeeName={employeeName}
+        viTri={employee["Vị trí"]}
+        initialCollapsed={sidebarCollapsed}
+      />
 
       {/* Top bar dien thoai - thay the phan header/avatar cua sidebar khi
           sidebar bi an. */}
