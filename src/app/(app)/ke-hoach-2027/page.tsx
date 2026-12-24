@@ -3,13 +3,14 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentEmployee } from "@/lib/current-employee";
 import { Card, EmptyState, PageHeader } from "@/components/ui";
-import { so, TABS, tang, thoiGianQuy, trieu, type DongBo, type DongGom, type DongKh, type LichSu, type MaTran, type ThamSo, type ThietLap, type TongQuan } from "@/lib/ke-hoach-2027";
+import { so, TABS, tang, thoiGianQuy, trieu, type DongBo, type DongGom, type DongKh, type GoiY, type LichSu, type MaTran, type ThamSo, type ThietLap, type TongQuan } from "@/lib/ke-hoach-2027";
 import BangChiTiet from "./bang-chi-tiet";
 import BangGom from "./bang-gom";
 import BoLoc from "./bo-loc";
 import MaTranTab from "./ma-tran";
 import ThemDong from "./them-dong";
 import ThietLapTab from "./thiet-lap";
+import LichSuBang from "./lich-su";
 import TongQuanTab from "./tong-quan";
 import TrangThaiDongBo from "./trang-thai-dong-bo";
 
@@ -68,10 +69,11 @@ async function NoiDung({ sp, tab, viTri }: { sp: ThamSo; tab: string; viTri: str
     if (tab === "thiet-lap") return supabase.rpc("kh27_ds_tl");
     return Promise.resolve({ data: null, error: null });
   };
-  const [tqRes, tabRes, lsRes] = await Promise.all([
+  const [tqRes, tabRes, lsRes, tenRes] = await Promise.all([
     supabase.rpc("kh27_tong_quan", { f: tab === "tong-quan" ? f : {} }),
     layTab(),
-    tab === "thiet-lap" ? supabase.rpc("kh27_lich_su", { p_co: 100 }) : Promise.resolve({ data: null, error: null }),
+    tab === "thiet-lap" || tab === "lich-su" ? supabase.rpc("kh27_lich_su", { p_co: tab === "lich-su" ? 300 : 100 }) : Promise.resolve({ data: null, error: null }),
+    sp.khach || sp.sp ? supabase.rpc("kh27_goi_y", { p_khach: sp.khach ?? null, p_sp: sp.sp ?? null }) : Promise.resolve({ data: null, error: null }),
   ]);
   const loi = tqRes.error?.message ?? tabRes.error?.message ?? (tqRes.data as TongQuan | null)?.loi;
   if (loi || !tqRes.data) return <Card className="text-sm text-red-700">Chưa tải được kế hoạch: {loi ?? "không có dữ liệu"}. Tải lại trang sau ít phút.</Card>;
@@ -80,12 +82,14 @@ async function NoiDung({ sp, tab, viTri }: { sp: ThamSo; tab: string; viTri: str
   const nv = tq.nv ?? [];
   const coSo = Number(tq.tl.so_dong_th ?? 0) > 0;
   const d = { tyLe: thoiGianQuy(tq.tl.ngay_chot ?? "2027-01-01").tyLe, coSo, tl: tq.tl };
-  const loc = <BoLoc key={sp.q ?? ""} nv={nv} laAsm={laAsm} chiTiet={tab === "chi-tiet"} coSo={coSo} />;
+  const ten = tenRes.data as GoiY | null;
+  const loc = <BoLoc key={sp.q ?? ""} tenSp={ten?.ten_sp ?? null} tenKhach={ten?.ten_khach ?? null} nv={nv} laAsm={laAsm} chiTiet={tab === "chi-tiet"} coSo={coSo} />;
 
+  if (tab === "lich-su") return <LichSuBang ls={(lsRes.data ?? []) as LichSu[]} tieuDe="Lịch sử sửa kế hoạch" />;
   if (tab === "thiet-lap") return <ThietLapTab tl={(tabRes.data ?? []) as ThietLap[]} ls={(lsRes.data ?? []) as LichSu[]} />;
 
   if (tab === "chi-tiet") {
-    const r = tabRes.data as { tong: number; so_khach: number; md: number; du: number; ds: DongKh[] };
+    const r = tabRes.data as { tong: number; so_khach: number; so_ngoai: number; md: number; du: number; ds: DongKh[] };
     const tu = (trang - 1) * CO_TRANG_CHI_TIET + 1;
     return (
       <>
@@ -97,11 +101,12 @@ async function NoiDung({ sp, tab, viTri }: { sp: ThamSo; tab: string; viTri: str
         {loc}
         <p className="mb-3 text-sm text-slate-500">
           {so(r.so_khach)} khách, {so(r.tong)} dòng, mục tiêu 2027 {trieu(r.md)} triệu, {tang(r.md, r.du)} so với 2026 ước cả năm.
+          {r.so_ngoai > 0 && ` Khách có thầu hiện đủ mọi sản phẩm: ${so(r.so_ngoai)} dòng nền xám thuộc nhóm, nhân viên hoặc kênh ngoài bộ lọc.`}
           {r.tong > CO_TRANG_CHI_TIET && ` Đang xem dòng ${so(tu)} đến ${so(Math.min(r.tong, tu + CO_TRANG_CHI_TIET - 1))}, bấm Trang sau để xem tiếp.`}
           {duocSua && " Để trống ô SL 2027 thì hệ thống dùng mục tiêu tính sẵn."}
         </p>
         <PhanTrang tong={r.tong} trang={trang} co={CO_TRANG_CHI_TIET} url={url} tren />
-        {r.ds.length ? <BangChiTiet ds={r.ds} nv={nv} duocSua={duocSua} coSo={coSo} /> : <EmptyState>Không có dòng nào khớp bộ lọc.</EmptyState>}
+        {r.ds.length ? <BangChiTiet ds={r.ds} nv={nv} duocSua={duocSua} coSo={coSo} laAsm={laAsm} /> : <EmptyState>Không có dòng nào khớp bộ lọc.</EmptyState>}
         <PhanTrang tong={r.tong} trang={trang} co={CO_TRANG_CHI_TIET} url={url} />
       </>
     );
@@ -146,7 +151,7 @@ export default async function KeHoach2027Page({ searchParams }: { searchParams: 
   if (!employee) return null;
   const viTri = employee["Vị trí"];
   const laAsm = viTri === "ASM";
-  const tabs = TABS.filter((t) => t.key !== "thiet-lap" || laAsm);
+  const tabs = TABS.filter((t) => (t.key !== "thiet-lap" || laAsm) && (t.key !== "lich-su" || laAsm || viTri === "SS"));
   const tab = tabs.find((t) => t.key === sp.tab)?.key ?? "tong-quan";
   const url = taoUrl(sp);
   return (

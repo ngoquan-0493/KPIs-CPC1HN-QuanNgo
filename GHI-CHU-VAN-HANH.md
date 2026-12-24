@@ -981,4 +981,32 @@ không), sau đó nhờ user xoá thư mục `_to_delete` khi xong việc. Các 
 - Đồng bộ hai chiều với Google Sheet do n8n workflow "20 - Kế hoạch 2027 đồng bộ Google Sheet - Supabase - web" chạy mỗi phút.
   Supabase là nguồn gốc. Cột BH (ID) trên trang Kế hoạch không được xoá hoặc sửa.
 - Quyền: ASM sửa tất cả, SS sửa nhóm mình, NVKD chỉ xem dòng của mình (kiểm tra trong Postgres).
+- Tìm kiếm (24/12/2026, migration `kh27_tim_kiem_khong_dau_goi_y`): `_kh27_khop(ma, ten, q)` bỏ dấu và dấu câu, đủ mọi từ, không cần thứ tự;
+  các từ phải cùng nằm trong sản phẩm hoặc cùng trong khách. Dùng ở `_kh27_loc`, `kh27_tim`, `kh27_goi_y` (gợi ý ở `o-tim-kiem.tsx`).
+  Tìm/chọn theo sản phẩm: `kh27_ds` không kèm dòng nền xám của khách có thầu; Ma trận phủ lọc khách có sản phẩm đó và vẫn hiện đủ các ô.
 - Chi tiết: project doc `claude/ke-hoach-2027-dong-bo-sheet-supabase-web.md`.
+
+## 18. Đồng bộ sale tháng hiện tại: tách workflow nạp theo lô (21/12/2026)
+
+- Nguồn tháng đang chạy: Google Sheet "PS- Sales ngày_nâng cấp" (ID `1rrpzoAVI0EvmgmQbwXbziAcX58RTje_yo_Gy2oFIdB4`), tab "Sale PS", gồm cả 3 ASM.
+  Mục Sản phẩm → Mục tiêu quý (`_sale_quy`) lấy tháng đã chốt từ `"Du lieu sale tong"`, tháng chưa có ở đó từ `"Du lieu sale thang hien tai"`.
+- Sự cố: từ 13/12 nhánh sale tháng của workflow `lsqapixY9MCHPe8R` (03) bị worker n8n bỏ dở (`MaxStalledCountError`) khi dữ liệu tháng 12 vượt ~1.200 dòng;
+  bảng tháng hiện tại đứng ở 11/12. Nhánh sale tổng 6:30 cũng crash cùng kiểu (chưa xử lý).
+- Đã làm: workflow mới `ULvw699KnzPhXK3Y` "Pharma Mới - 03b Đồng Bộ Sale Tháng Hiện Tại (theo lô)":
+  truncate `sale_ps_staging` → đọc Sale PS cột A:AP → map giống workflow 03 → ghi từng lô 300 dòng vào `sale_ps_staging`
+  → `select nap_sale_thang_hien_tai_tu_staging(<tổng dòng>)` (chỉ xóa + nạp lại khi số dòng staging khớp, trong 1 giao dịch) → ghi nhật ký → refresh `mv_customer_sale_detail`.
+- Chạy thử 21/12 00:27: 2.308 dòng, đến 19/12, 12 giây. 31 dòng chưa có `ma_chuan` (mã hàng chưa có trong `danh_muc_chuan_hoa_san_pham`).
+
+## 19. Trang Thầu: ASM tự nạp file báo cáo thầu hàng tháng (25/12/2026)
+
+- Nút "Cập nhật báo cáo thầu" trên `/thau` (chỉ ASM): `src/components/thau-cap-nhat.tsx`. File .xlsx ~12 MB được đọc trong trình duyệt
+  (`src/lib/doc-file-thau.ts`): chỉ cắt sheet "Chi tiet…" khỏi file zip, không gửi cả file vì Netlify giới hạn thân yêu cầu. Dữ liệu gửi đi ~0,7 MB.
+- Trình duyệt gọi thẳng RPC `thau_nap_bao_cao(p, p_kh27, p_thu)`. `p_thu=true` chạy thật rồi tự hoàn tác để xem trước; `false` thì thay toàn bộ trong 1 giao dịch.
+  Người phụ trách hợp đồng đã gán tay được giữ theo (số HĐ, mã khách).
+- Quy tắc Quân chốt 24/12/2026: bỏ hợp đồng số bắt đầu AT; hợp đồng hết hạn không tính vào tổng (vẫn lưu, tra bằng bộ lọc trạng thái);
+  mặc định chỉ hiện khách nhóm ASM (khách có trong `kh27_khach_hang`), dữ liệu toàn bộ khách vẫn giữ (`?pv=tat_ca`).
+- Cùng hợp đồng viết hoa/thường: nếu số kế hoạch dòng sau = số còn lại dòng trước thì là phần chép tiếp, giữ kế hoạch dòng đầu, cộng thực hiện, lấy còn lại dòng sau.
+- Tick "Cập nhật cả Kế hoạch 2027": thay `kh27_thau`, đặt `kh27_trang_thai.thau_web=1`. Workflow n8n "21 - KH2027 tự ghi danh sách thầu ra Sheet" (nhập từ `Claude outputs/n8n-21-ghi-thau-ra-sheet.json`) ghi ra trang Thầu của Google Sheet rồi đặt 2.
+  Từ báo cáo tháng 1/2027 ô này mặc định tắt, vì số còn lại giảm dần sẽ kéo giảm mục tiêu các dòng "Thầu mới".
+- SQL: `Claude outputs/thau_nap_bao_cao_tu_web.sql`. Đã cài trên Supabase Singapore 24/12/2026 (migration `thau_nap_bao_cao_tu_web`).
+- Không chạy lại workflow n8n "11 Import BC Thầu": sẽ ghi đè bằng file cũ.

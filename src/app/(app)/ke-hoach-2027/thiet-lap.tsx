@@ -5,10 +5,10 @@ import { useRouter } from "next/navigation";
 import { Card, SectionHeading } from "@/components/ui";
 import type { LichSu, ThietLap } from "@/lib/ke-hoach-2027";
 import { luuSanPham, suaThietLap } from "./actions";
+import LichSuBang from "./lich-su";
 
 const TU_TINH = ["ngay_chot", "so_dong_th", "he_so_nam", "moc_ngung", "nam_thuc_hien"];
 const PHAN_TRAM = ["nguong_cham", "nguong_nguy_co", "ty_trong_q1", "ty_trong_q2", "ty_trong_q3", "ty_trong_q4", "nguong_da", "tang_thau", "ty_le_thau_moi", "ty_le_da", "muc_tieu"];
-const COT: Record<string, string> = { sl_tay: "SL 2027", quy_mo: "Quý bắt đầu", ma_nv: "Nhân viên", kenh: "Kênh", gia_tri: "Giá trị", ten: "Tên", nhom: "Nhóm", gia: "Giá", gop: "Gộp", sl_min: "SL tối thiểu tính phủ" };
 const O = "rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20";
 
 const hien = (t: ThietLap) => (PHAN_TRAM.includes(t.khoa) ? String(Math.round(Number(t.gia_tri) * 1e6) / 1e4).replace(".", ",") : t.gia_tri);
@@ -106,41 +106,7 @@ export default function ThietLapTab({ tl, ls }: { tl: ThietLap[]; ls: LichSu[] }
         </Card>
         <ThemSanPham />
       </div>
-      <Card padding="p-0" className="overflow-hidden">
-        <div className="px-5 pt-4">
-          <SectionHeading title="Lịch sử sửa gần đây" />
-        </div>
-        {ls.length === 0 ? (
-          <p className="px-5 pb-5 text-sm text-slate-400">Chưa có thay đổi nào.</p>
-        ) : (
-          <div className="max-h-[72vh] overflow-auto">
-            <table className="w-full text-sm">
-              <thead className="sticky top-0 bg-slate-50 text-left text-xs text-slate-500">
-                <tr className="[&>th]:px-3 [&>th]:py-2 [&>th]:font-medium">
-                  <th>Lúc</th>
-                  <th>Người sửa</th>
-                  <th>Dòng</th>
-                  <th>Thay đổi</th>
-                </tr>
-              </thead>
-              <tbody>
-                {ls.map((n) => (
-                  <tr key={n.id} className="border-t border-slate-100 align-top text-slate-700">
-                    <td className="whitespace-nowrap px-3 py-2 text-xs text-slate-500">
-                      {new Date(n.luc).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" })}
-                    </td>
-                    <td className="px-3 py-2">{n.boi}</td>
-                    <td className="px-3 py-2">{n.mo_ta}</td>
-                    <td className="px-3 py-2">
-                      {COT[n.cot] ?? n.cot}: {n.cu ?? "trống"} → <span className="font-medium text-slate-900">{n.moi ?? "trống"}</span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </Card>
+      <LichSuBang ls={ls} />
     </div>
   );
 }

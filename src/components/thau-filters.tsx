@@ -72,7 +72,7 @@ export function ThauSearch() {
     <input
       value={value}
       onChange={(e) => setValue(e.target.value)}
-      placeholder="Tìm khách hàng / số HĐ…"
+      placeholder="Tìm khách, số HĐ, sản phẩm…"
       className="w-56 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700 shadow-sm outline-none transition-colors placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
     />
   );

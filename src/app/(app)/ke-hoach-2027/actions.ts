@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import type { DongKh, KetQuaTim } from "@/lib/ke-hoach-2027";
+import type { DongKh, GoiY, KetQuaTim } from "@/lib/ke-hoach-2027";
 
 // Moi ham TRA VE { error } thay vi throw (Next.js production che noi dung loi bi throw).
 // Quyen that su duoc kiem tra trong cac ham Postgres kh27_*: ASM sua tat ca, SS sua nhom minh, NVKD chi xem.
@@ -52,8 +52,27 @@ export async function suaThietLap(khoa: string, giaTri: string) {
   return goi<KetQua>("kh27_sua_tl", { p_khoa: khoa, p_gt: giaTri });
 }
 
+export async function khoiPhucDong(id: number) {
+  return goi<KetQua>("kh27_khoi_phuc", { p_id: id });
+}
+
+export async function hoanTac(nhatKy: number) {
+  return goi<KetQua>("kh27_hoan_tac", { p_nk: nhatKy });
+}
+
 export async function dongYXoa() {
   return goi<KetQua>("kh27_dong_y_xoa", {});
+}
+
+/** Goi y khach hang + san pham cho o tim kiem o thanh loc. null = loi, thanh loc bo qua goi y. */
+export async function goiY(q: string): Promise<GoiY | null> {
+  try {
+    const supabase = await createClient();
+    const { data } = await supabase.rpc("kh27_goi_y", { p_q: q });
+    return (data ?? null) as GoiY | null;
+  } catch {
+    return null;
+  }
 }
 
 export async function tim(loai: "khach" | "sp", q: string): Promise<KetQuaTim[]> {

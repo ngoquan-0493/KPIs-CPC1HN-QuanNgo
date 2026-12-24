@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Badge, Card } from "@/components/ui";
 import { ngay, so, tang, toneLoai, toneTrangThai, trieu, type DongKh, type Nv } from "@/lib/ke-hoach-2027";
-import { boDong, suaDong } from "./actions";
+import { boDong, khoiPhucDong, suaDong } from "./actions";
 
 const O = "rounded-lg border border-slate-200 bg-amber-50/60 px-2 py-1 text-sm outline-none focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/20 disabled:opacity-60";
 
@@ -14,6 +14,7 @@ function Dong({ goc, nv, duocSua, coSo, dauNhom }: { goc: DongKh; nv: Nv[]; duoc
   const [sl, setSl] = useState(goc.sl_tay == null ? "" : String(goc.sl_tay));
   const [loi, setLoi] = useState<string | null>(null);
   const [hoiBo, setHoiBo] = useState(false);
+  const [daBo, setDaBo] = useState(false);
   const [dang, chay] = useTransition();
 
   function luu(cot: "sl_tay" | "quy_mo" | "ma_nv", v: string) {
@@ -40,9 +41,35 @@ function Dong({ goc, nv, duocSua, coSo, dauNhom }: { goc: DongKh; nv: Nv[]; duoc
     luu("sl_tay", v);
   }
 
+  if (daBo)
+    return (
+      <tr className="border-t border-slate-100 bg-red-50/40 text-sm text-slate-500">
+        <td colSpan={coSo ? 15 : 14} className="px-3 py-2">
+          Đã bỏ {r.ten_sp ?? r.ma_sp} của {r.ten_khach ?? r.ma_khach}.
+          <button
+            type="button"
+            disabled={dang}
+            onClick={() =>
+              chay(async () => {
+                const kq = await khoiPhucDong(r.id);
+                if (kq.error) setLoi(kq.error);
+                else setDaBo(false);
+              })
+            }
+            className="ml-2 cursor-pointer font-medium text-blue-700 hover:underline"
+          >
+            Hoàn tác
+          </button>
+          <button type="button" onClick={() => router.refresh()} className="ml-3 cursor-pointer text-slate-400 hover:underline">
+            Ẩn dòng
+          </button>
+          {loi && <span className="ml-3 text-red-600">{loi}</span>}
+        </td>
+      </tr>
+    );
   const boDuoc = duocSua && !(r.sl26 && r.sl26 > 0);
   return (
-    <tr className={`${dauNhom ? "border-t-2 border-slate-200" : "border-t border-slate-100"} align-top text-slate-700 ${dang ? "opacity-60" : ""}`}>
+    <tr className={`${dauNhom ? "border-t-2 border-slate-200" : "border-t border-slate-100"} align-top ${r.ngoai_loc ? "bg-slate-50/70 text-slate-500" : "text-slate-700"} ${dang ? "opacity-60" : ""}`}>
       <td className="min-w-56 px-3 py-2">
         {dauNhom ? (
           <>
@@ -51,6 +78,16 @@ function Dong({ goc, nv, duocSua, coSo, dauNhom }: { goc: DongKh; nv: Nv[]; duoc
               {r.ma_khach}
               {r.tinh ? `, ${r.tinh}` : ""}
             </p>
+            <p className="mt-1 text-xs text-slate-500">
+              Cả khách: {so(r.so_dong_kh)} sản phẩm, DT 2027 {trieu(r.md_kh)} triệu ({tang(r.md_kh, r.du_kh)})
+              {(r.so_nhom ?? 0) > 1 && `, ${r.so_nhom} nhóm`}
+            </p>
+            {r.so_sp_thau ? (
+              <p className="text-xs text-sky-700">
+                Thầu: {so(r.so_sp_thau)} sản phẩm, {so(r.so_hd)} hợp đồng, còn {trieu(r.gt_con)} triệu
+                {r.sp_thau_chua_ban ? `, ${r.sp_thau_chua_ban} sản phẩm chưa bán` : ""}
+              </p>
+            ) : null}
           </>
         ) : (
           <p className="text-xs text-slate-300">{r.ma_khach}</p>
@@ -75,6 +112,7 @@ function Dong({ goc, nv, duocSua, coSo, dauNhom }: { goc: DongKh; nv: Nv[]; duoc
         ) : (
           (r.ten_nv ?? "Chưa có")
         )}
+        {r.ngoai_loc && <p className="mt-1 text-xs text-slate-400">Nhóm {r.ten_ss ?? "chưa rõ"}</p>}
       </td>
       <td className="px-3 py-2">
         <Badge tone={toneLoai(r.loai)}>{r.loai}</Badge>
@@ -161,7 +199,7 @@ function Dong({ goc, nv, duocSua, coSo, dauNhom }: { goc: DongKh; nv: Nv[]; duoc
                   chay(async () => {
                     const kq = await boDong(r.id);
                     if (kq.error) setLoi(kq.error);
-                    else router.refresh();
+                    else setDaBo(true);
                     setHoiBo(false);
                   })
                 }
@@ -183,7 +221,7 @@ function Dong({ goc, nv, duocSua, coSo, dauNhom }: { goc: DongKh; nv: Nv[]; duoc
   );
 }
 
-export default function BangChiTiet({ ds, nv, duocSua, coSo }: { ds: DongKh[]; nv: Nv[]; duocSua: boolean; coSo: boolean }) {
+export default function BangChiTiet({ ds, nv, duocSua, coSo, laAsm }: { ds: DongKh[]; nv: Nv[]; duocSua: boolean; coSo: boolean; laAsm: boolean }) {
   return (
     <Card padding="p-0" className="overflow-hidden">
       <div className="max-h-[72vh] overflow-auto">
@@ -213,7 +251,7 @@ export default function BangChiTiet({ ds, nv, duocSua, coSo }: { ds: DongKh[]; n
                 key={`${r.id}|${r.sl_tay}|${r.quy_mo}|${r.ma_nv}|${r.mt}|${r.tq}`}
                 goc={r}
                 nv={nv}
-                duocSua={duocSua}
+                duocSua={duocSua && (laAsm || !r.ngoai_loc)}
                 coSo={coSo}
                 dauNhom={i === 0 || ds[i - 1].ma_khach !== r.ma_khach}
               />

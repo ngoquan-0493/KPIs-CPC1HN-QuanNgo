@@ -1,0 +1,224 @@
+{
+ "name": "21 - KH2027 tự ghi danh sách thầu ra Sheet",
+ "nodes": [
+  {
+   "id": "kh27-thau-0",
+   "name": "Mỗi 2 phút",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    0
+   ],
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "minutes",
+       "minutesInterval": 2
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "kh27-thau-1",
+   "name": "Có file thầu mới?",
+   "type": "n8n-nodes-base.postgres",
+   "typeVersion": 2.6,
+   "position": [
+    224,
+    0
+   ],
+   "parameters": {
+    "resource": "database",
+    "operation": "executeQuery",
+    "query": "select kh27_thau_can_ghi() as b",
+    "options": {}
+   },
+   "credentials": {
+    "postgres": {
+     "id": "Xzu2vDLWvE8pPnnC",
+     "name": "Postgres account 59"
+    }
+   }
+  },
+  {
+   "id": "kh27-thau-2",
+   "name": "Cần ghi?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    448,
+    0
+   ],
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "co-b",
+       "leftValue": "={{ !!$json.b }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "kh27-thau-3",
+   "name": "Xoá bản cũ trên Sheet",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    672,
+    0
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "https://sheets.googleapis.com/v4/spreadsheets/1-B4Wo24k1QSwmUIAuVAlCZQU6W5IEFsaT_f0dAfVpOM:batchUpdate",
+    "authentication": "predefinedCredentialType",
+    "nodeCredentialType": "googleSheetsOAuth2Api",
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify($('Có file thầu mới?').first().json.b.b1) }}",
+    "options": {
+     "timeout": 90000
+    }
+   },
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "Dnz5UeAhJhfX9XnQ",
+     "name": "Google Sheets account 102"
+    }
+   }
+  },
+  {
+   "id": "kh27-thau-4",
+   "name": "Ghi bản mới ra Sheet",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    896,
+    0
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "https://sheets.googleapis.com/v4/spreadsheets/1-B4Wo24k1QSwmUIAuVAlCZQU6W5IEFsaT_f0dAfVpOM/values:batchUpdate",
+    "authentication": "predefinedCredentialType",
+    "nodeCredentialType": "googleSheetsOAuth2Api",
+    "sendBody": true,
+    "contentType": "json",
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify($('Có file thầu mới?').first().json.b.b2) }}",
+    "options": {
+     "timeout": 90000
+    }
+   },
+   "credentials": {
+    "googleSheetsOAuth2Api": {
+     "id": "Dnz5UeAhJhfX9XnQ",
+     "name": "Google Sheets account 102"
+    }
+   }
+  },
+  {
+   "id": "kh27-thau-5",
+   "name": "Báo đã ghi",
+   "type": "n8n-nodes-base.postgres",
+   "typeVersion": 2.6,
+   "position": [
+    1120,
+    0
+   ],
+   "parameters": {
+    "resource": "database",
+    "operation": "executeQuery",
+    "query": "select kh27_thau_da_ghi()",
+    "options": {}
+   },
+   "credentials": {
+    "postgres": {
+     "id": "Xzu2vDLWvE8pPnnC",
+     "name": "Postgres account 59"
+    }
+   }
+  }
+ ],
+ "connections": {
+  "Mỗi 2 phút": {
+   "main": [
+    [
+     {
+      "node": "Có file thầu mới?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Có file thầu mới?": {
+   "main": [
+    [
+     {
+      "node": "Cần ghi?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Cần ghi?": {
+   "main": [
+    [
+     {
+      "node": "Xoá bản cũ trên Sheet",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Xoá bản cũ trên Sheet": {
+   "main": [
+    [
+     {
+      "node": "Ghi bản mới ra Sheet",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Ghi bản mới ra Sheet": {
+   "main": [
+    [
+     {
+      "node": "Báo đã ghi",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1",
+  "saveDataSuccessExecution": "none",
+  "saveDataErrorExecution": "all",
+  "executionTimeout": 300
+ }
+}

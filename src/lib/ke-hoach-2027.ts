@@ -38,6 +38,17 @@ export type DongKh = {
   dtn: number;
   trang_thai: string;
   ky_hieu: string;
+  /** Dong cua khach co thau, nam ngoai bo loc nhom/nhan vien/kenh dang chon (hien de xem du ca khach). */
+  ngoai_loc?: boolean;
+  md_kh?: number;
+  du_kh?: number;
+  so_dong_kh?: number;
+  so_nhom?: number;
+  so_sp_thau?: number | null;
+  sp_thau_chua_ban?: number;
+  gt_con?: number | null;
+  so_hd?: number | null;
+  het?: string | null;
 };
 
 export type DongTong = {
@@ -113,7 +124,10 @@ export type MaTran = {
 
 export type DongBo = { xong_luc: string | null; cho: boolean; loi: string | null; sheet: string } | null;
 export type ThietLap = { khoa: string; nhan: string; gia_tri: string; kieu: string };
-export type LichSu = { id: number; luc: string; nguon: string; boi: string | null; cot: string; cu: string | null; moi: string | null; mo_ta: string | null };
+export type LichSu = { id: number; luc: string; nguon: string; boi: string | null; bang: string; khoa: string; cot: string; cu: string | null; moi: string | null; mo_ta: string | null; hoan_tac_duoc?: boolean; dong_da_bo?: boolean | null };
+/** Ket qua RPC kh27_goi_y: goi y khi go tim kiem, kem ten cua khach/san pham dang loc theo ma. */
+export type MucGoiY = { ma: string; ten: string; phu: string | null; so: number };
+export type GoiY = { sp: MucGoiY[]; khach: MucGoiY[]; ten_sp: string | null; ten_khach: string | null };
 export type KetQuaTim = { ma: string; ten: string; phu: string | null; gia?: number | null };
 
 export const XU_HUONG = ["Tăng", "Mới", "Ổn định", "Ít đơn", "Giảm", "Ngừng mua", "Thầu", "Thầu mới", "Mở mới", "ASM khác bán"];
@@ -126,6 +140,7 @@ export const TABS = [
   { key: "san-pham", label: "Sản phẩm" },
   { key: "khach-hang", label: "Khách hàng" },
   { key: "ma-tran", label: "Ma trận phủ" },
+  { key: "lich-su", label: "Lịch sử sửa" },
   { key: "thiet-lap", label: "Thiết lập" },
 ] as const;
 

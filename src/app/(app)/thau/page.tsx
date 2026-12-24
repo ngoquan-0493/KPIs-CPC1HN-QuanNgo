@@ -4,13 +4,19 @@ import { Card, PageHeader, SectionHeading, EmptyState, StatCard, Badge } from "@
 import { IconWallet, IconClock, IconAlert, IconCheck } from "@/components/icons";
 import { ThauSelect, ThauSearch } from "@/components/thau-filters";
 import ThauGanNv from "@/components/thau-gan-nv";
+import ThauCapNhat from "@/components/thau-cap-nhat";
+import ThauMatHang from "@/components/thau-mat-hang";
 
 // ===========================================================================
 // TRANG THAU - tien do thuc hien hop dong trung thau
 //
-// Nguon du lieu: bang thau_hop_dong + thau_chi_tiet, nap tu file Google Sheet
-// "BC Thau" qua workflow n8n "Pharma Moi - 11 Import BC Thau" (chay tay moi
-// khi ASM co file moi, khong theo lich co dinh).
+// Nguon du lieu: bang thau_hop_dong + thau_chi_tiet. Tu 12/2026 ASM tu nap file
+// Excel "BC Thau PS" hang thang bang nut "Cap nhat bao cao thau" tren trang nay
+// (components/thau-cap-nhat.tsx -> RPC thau_nap_bao_cao, thay toan bo ban cu).
+// KHONG dung lai workflow n8n "11 Import BC Thau": no se ghi de bang file cu.
+// - Hop dong AT khong duoc nap. Hop dong het han van luu de tra cuu nhung khong
+//   tinh vao tong (chon trang thai "Het hieu luc" hoac "Tat ca" de xem).
+// - Mac dinh chi hien khach trong Ke hoach 2027 cua nhom ASM; ?pv=tat_ca = toan bo.
 //
 // LUU Y QUAN TRONG VE SO LIEU (da doi chieu ngay 14/8/2026):
 // - Cot "So luong thuc hien" LAY NGUYEN tu file thau, KHONG tinh lai tu bang
@@ -196,12 +202,11 @@ export default async function ThauPage({
   searchParams,
 }: {
   searchParams: Promise<{
-    mien?: string;
+    pv?: string;
     tinh?: string;
     tt?: string;
     ss?: string;
     nv?: string;
-    asm?: string;
     q?: string;
   }>;
 }) {
@@ -210,15 +215,16 @@ export default async function ThauPage({
   const employee = await getCurrentEmployee();
   const viTri = employee?.["Vị trí"] ?? null;
   const coQuyenGan = viTri === "SS" || viTri === "ASM";
+  const toanBo = sp.pv === "tat_ca";
 
-  const [dashRes, nhanVienRes, hdRes, queueRes] = await Promise.all([
+  const [dashRes, nhanVienRes, hdRes, hdRes2, queueRes] = await Promise.all([
     supabase.rpc("get_thau_dashboard", {
-      p_mien: sp.mien ?? null,
+      p_mien: null,
       p_tinh: sp.tinh ?? null,
       p_tt: sp.tt ?? null,
       p_ss: sp.ss ?? null,
       p_nv: sp.nv ?? null,
-      p_asm: sp.asm === "1",
+      p_asm: !toanBo,
       p_q: sp.q || null,
     }),
     supabase
@@ -226,10 +232,11 @@ export default async function ThauPage({
       .select("ma_nhan_vien,ten_nhan_vien,ss")
       .eq("trang_thai", "Đang làm việc")
       .order("ten_nhan_vien"),
-    // Danh sach gia tri cho bo loc tinh - lay 1 lan tu bang hop dong (nho,
-    // 1.209 dong) thay vi suy ra tu ket qua da loc (neu khong bo loc se tu
-    // thu hep dan va khong quay lai duoc).
-    supabase.from("thau_hop_dong").select("tinh,mien").range(0, 1999),
+    // Danh sach gia tri cho bo loc tinh - lay tu bang hop dong (hon 1.000 dong,
+    // chia 2 trang vi Supabase tra toi da 1.000 dong/lan) thay vi suy ra tu ket
+    // qua da loc (neu khong bo loc se tu thu hep dan va khong quay lai duoc).
+    supabase.from("thau_hop_dong").select("tinh").order("id").range(0, 999),
+    supabase.from("thau_hop_dong").select("tinh").order("id").range(1000, 1999),
     // Hang doi Ho so moi thau (TBMT tu phat hien qua email) - bang rieng,
     // khong lien quan RPC get_thau_dashboard o tren.
     supabase
@@ -251,7 +258,9 @@ export default async function ThauPage({
   }));
 
   const tinhList = Array.from(
-    new Set(((hdRes.data as { tinh: string | null }[] | null) ?? []).map((r) => r.tinh).filter(Boolean)),
+    new Set(
+      ([...(hdRes.data ?? []), ...(hdRes2.data ?? [])] as { tinh: string | null }[]).map((r) => r.tinh).filter(Boolean),
+    ),
   ).sort() as string[];
   const ssList = Array.from(new Set(nhanVienList.map((nv) => nv.ss).filter(Boolean))).sort() as string[];
 
@@ -288,23 +297,20 @@ export default async function ThauPage({
         }`}
         actions={
           <div className="flex flex-wrap items-center gap-2">
+            <ThauSelect
+              paramKey="pv"
+              allLabel="Khách nhóm tôi"
+              options={[{ value: "tat_ca", label: "Toàn bộ khách" }]}
+            />
             <ThauSearch />
             <ThauSelect
               paramKey="tt"
-              allLabel="Mọi trạng thái"
+              allLabel="Đang hiệu lực"
               options={[
-                { value: "Còn hiệu lực", label: "Còn hiệu lực" },
+                { value: "Còn hiệu lực", label: "Còn trên 90 ngày" },
                 { value: "Sắp hết hạn", label: "Sắp hết hạn (≤90 ngày)" },
-                { value: "Hết hiệu lực", label: "Hết hiệu lực" },
-              ]}
-            />
-            <ThauSelect
-              paramKey="mien"
-              allLabel="Tất cả miền"
-              options={[
-                { value: "CNHN", label: "CN Hà Nội" },
-                { value: "CNDN", label: "CN Đà Nẵng" },
-                { value: "CNHCM", label: "CN HCM" },
+                { value: "Hết hiệu lực", label: "Đã hết hạn" },
+                { value: "tat_ca", label: "Tất cả, gồm hết hạn" },
               ]}
             />
             <ThauSelect
@@ -317,14 +323,11 @@ export default async function ThauPage({
               allLabel="Tất cả nhóm SS"
               options={ssList.map((s) => ({ value: s, label: `Nhóm ${s}` }))}
             />
-            <ThauSelect
-              paramKey="asm"
-              allLabel="Toàn quốc"
-              options={[{ value: "1", label: "Chỉ khách nhóm ASM" }]}
-            />
           </div>
         }
       />
+
+      {viTri === "ASM" && <ThauCapNhat />}
 
       {error && (
         <Card className="mb-5 border-red-200 bg-red-50">
@@ -368,8 +371,8 @@ export default async function ThauPage({
           <p className="text-sm text-amber-900">
             <span className="font-semibold">{soChuaGan.toLocaleString("vi-VN")} hợp đồng</span> chưa
             có người phụ trách. File báo cáo thầu không có cột này — {coQuyenGan ? "hãy" : "SS/ASM cần"}{" "}
-            gán trực tiếp ở cột &quot;Phụ trách&quot; trong bảng bên dưới (gán 1 lần, các kỳ import
-            sau không ghi đè).
+            gán trực tiếp ở cột &quot;Phụ trách&quot; trong bảng bên dưới (gán 1 lần, các lần cập nhật
+            sau vẫn giữ).
           </p>
         </Card>
       )}
@@ -511,7 +514,9 @@ export default async function ThauPage({
                           {h.ma_khach} · {h.tinh}
                         </p>
                       </td>
-                      <td className="px-2 py-2 text-xs text-slate-600">{h.so_hd}</td>
+                      <td className="px-2 py-2 text-xs text-slate-600">
+                        <ThauMatHang hopDongId={h.id} soHd={h.so_hd} tenKhach={h.ten_khach} nhan={h.so_hd} />
+                      </td>
                       <td className="px-2 py-2 text-right text-xs text-slate-600">
                         {formatNgay(h.ngay_het_hieu_luc)}
                       </td>
@@ -604,7 +609,7 @@ export default async function ThauPage({
                         {formatTien(h.gt_con_lai)}
                       </td>
                       <td className="px-2 py-2 text-right text-xs text-slate-600">
-                        {h.so_mat_hang}
+                        <ThauMatHang hopDongId={h.id} soHd={h.so_hd} tenKhach={h.ten_khach} nhan={`${h.so_mat_hang} mặt hàng`} />
                         {h.so_chua_giao > 0 && (
                           <span className="text-amber-600"> · {h.so_chua_giao} chưa giao</span>
                         )}
