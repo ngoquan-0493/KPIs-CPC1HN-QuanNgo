@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { IconChartBar, IconCheck, IconTarget, IconSparkles, IconUsers, IconBuilding, IconPackage, IconReceipt, IconWallet } from "@/components/icons";
+import { IconChartBar, IconCheck, IconClock, IconTarget, IconSparkles, IconUsers, IconBuilding, IconPackage, IconReceipt, IconWallet } from "@/components/icons";
 
 const NAV = [
   { href: "/sales", label: "Doanh số", icon: IconChartBar },
@@ -10,6 +10,7 @@ const NAV = [
   { href: "/luong-thuong", label: "Lương - Thưởng", icon: IconWallet },
   { href: "/customers", label: "Khách hàng", icon: IconBuilding },
   { href: "/products", label: "Sản phẩm", icon: IconPackage },
+  { href: "/ke-hoach-thang", label: "Kế hoạch tháng", icon: IconClock },
   { href: "/ke-hoach-2027", label: "Kế hoạch 2027", icon: IconCheck },
   { href: "/thau", label: "Thầu", icon: IconReceipt },
   { href: "/ai-review", label: "Đề xuất AI", icon: IconSparkles },
@@ -40,8 +41,8 @@ export default function NavLinks({
   if (variant === "bottom") {
     return (
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 grid border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm lg:hidden"
-        style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}
+        className="fixed inset-x-0 bottom-0 z-40 grid overflow-x-auto border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm lg:hidden"
+        style={{ gridTemplateColumns: `repeat(${items.length}, minmax(60px, 1fr))` }}
       >
         {items.map((item) => {
           const active = pathname.startsWith(item.href);
