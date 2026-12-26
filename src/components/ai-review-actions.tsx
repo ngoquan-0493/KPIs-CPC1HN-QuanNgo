@@ -54,8 +54,9 @@ function ruiRoBadgeColor(muc: string | null) {
 }
 
 function trangThaiNhipLabel(t: string | null) {
-  if (t === "overdue") return "Quá hạn";
-  if (t === "followup_due") return "Tới hạn theo dõi";
+  if (t === "pending_handover") return "Chờ bàn giao";
+  if (t === "unassigned_critical") return "Chưa có người phụ trách";
+  if (t === "temporarily_owned_by_ss") return "SS tạm phụ trách";
   if (t === "inactive") return "Không hoạt động";
   return t ?? "—";
 }
@@ -74,24 +75,18 @@ function KhachHangRuiRoTable({
   if (rows.length === 0) {
     return (
       <p className="mt-2 text-xs text-slate-400">
-        Không có dữ liệu khách hàng rủi ro/quá hạn chi tiết cho nhân viên này.
+        Nhân viên này không có khách chờ bàn giao hoặc chưa có người phụ trách.
       </p>
     );
   }
   const countP1 = rows.filter((r) => r.muc_do_rui_ro === "P1").length;
   const countP2 = rows.filter((r) => r.muc_do_rui_ro === "P2").length;
-  const countOverdue = rows.filter((r) => r.trang_thai_nhip === "overdue").length;
   return (
     <div className="mt-3">
       <div className="mb-2 flex flex-wrap gap-2 text-[11px]">
         <span className="rounded-full bg-slate-100 px-2 py-0.5 font-medium text-slate-600">
           Tổng {rows.length} khách
         </span>
-        {countOverdue > 0 && (
-          <span className="rounded-full bg-red-50 px-2 py-0.5 font-medium text-red-700">
-            Quá hạn: {countOverdue}
-          </span>
-        )}
         {countP1 > 0 && (
           <span className="rounded-full bg-red-100 px-2 py-0.5 font-medium text-red-700">
             P1: {countP1}
@@ -112,7 +107,6 @@ function KhachHangRuiRoTable({
               <th className="px-2 py-1.5 font-medium">Mức</th>
               <th className="px-2 py-1.5 font-medium">Trạng thái</th>
               <th className="px-2 py-1.5 font-medium">Lý do</th>
-              <th className="px-2 py-1.5 font-medium">Tương tác gần nhất</th>
             </tr>
           </thead>
           <tbody>
@@ -132,7 +126,6 @@ function KhachHangRuiRoTable({
                 </td>
                 <td className="px-2 py-1.5 text-slate-600">{trangThaiNhipLabel(r.trang_thai_nhip)}</td>
                 <td className="px-2 py-1.5 text-slate-600">{r.ly_do_rui_ro ?? "—"}</td>
-                <td className="px-2 py-1.5 text-slate-600">{r.ngay_tuong_tac_gan_nhat ?? "—"}</td>
               </tr>
             ))}
           </tbody>

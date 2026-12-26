@@ -296,8 +296,6 @@ export type KhachHangRuiRo = {
   muc_do_rui_ro: string | null;
   trang_thai_nhip: string | null;
   ly_do_rui_ro: string | null;
-  ngay_tuong_tac_gan_nhat: string | null;
-  so_cong_viec_qua_han: number | null;
 };
 
 const RUI_RO_ORDER: Record<string, number> = { P1: 0, P2: 1, P3: 2 };
@@ -311,9 +309,9 @@ export async function getChiTietKhachHangRuiRo(maNhanVien: string): Promise<Khac
 
   const { data: nhip, error: nhipError } = await supabase
     .from("nhip_khach_hang")
-    .select("ma_khach,muc_do_rui_ro,trang_thai_nhip,ly_do_rui_ro,ngay_tuong_tac_gan_nhat,so_cong_viec_qua_han")
+    .select("ma_khach,muc_do_rui_ro,trang_thai_nhip,ly_do_rui_ro")
     .eq("ma_nhan_vien", maNhanVien)
-    .or("muc_do_rui_ro.not.is.null,trang_thai_nhip.eq.overdue")
+    .not("muc_do_rui_ro", "is", null)
     .limit(500);
   if (nhipError) throw new Error(nhipError.message);
   if (!nhip || nhip.length === 0) return [];
@@ -334,16 +332,12 @@ export async function getChiTietKhachHangRuiRo(maNhanVien: string): Promise<Khac
     muc_do_rui_ro: n.muc_do_rui_ro,
     trang_thai_nhip: n.trang_thai_nhip,
     ly_do_rui_ro: n.ly_do_rui_ro,
-    ngay_tuong_tac_gan_nhat: n.ngay_tuong_tac_gan_nhat,
-    so_cong_viec_qua_han: n.so_cong_viec_qua_han,
   }));
 
   merged.sort((a, b) => {
     const ra = RUI_RO_ORDER[a.muc_do_rui_ro ?? ""] ?? 9;
     const rb = RUI_RO_ORDER[b.muc_do_rui_ro ?? ""] ?? 9;
     if (ra !== rb) return ra - rb;
-    if (a.trang_thai_nhip === "overdue" && b.trang_thai_nhip !== "overdue") return -1;
-    if (b.trang_thai_nhip === "overdue" && a.trang_thai_nhip !== "overdue") return 1;
     return (a.ten_khach ?? a.ma_khach).localeCompare(b.ten_khach ?? b.ma_khach);
   });
 
