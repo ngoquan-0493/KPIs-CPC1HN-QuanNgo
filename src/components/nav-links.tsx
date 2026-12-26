@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { IconChartBar, IconCheck, IconClock, IconTarget, IconSparkles, IconUsers, IconBuilding, IconPackage, IconReceipt, IconWallet } from "@/components/icons";
+import { IconChartBar, IconCheck, IconClock, IconTarget, IconRoute, IconSparkles, IconUsers, IconBuilding, IconPackage, IconReceipt, IconWallet } from "@/components/icons";
 
 const NAV = [
   { href: "/sales", label: "Doanh số", icon: IconChartBar },
@@ -11,6 +11,7 @@ const NAV = [
   { href: "/customers", label: "Khách hàng", icon: IconBuilding },
   { href: "/products", label: "Sản phẩm", icon: IconPackage },
   { href: "/ke-hoach-thang", label: "Kế hoạch tháng", icon: IconClock },
+  { href: "/cung-tuyen", label: "Cung tuyến", icon: IconRoute },
   { href: "/ke-hoach-2027", label: "Kế hoạch 2027", icon: IconCheck },
   { href: "/thau", label: "Thầu", icon: IconReceipt },
   { href: "/ai-review", label: "Đề xuất AI", icon: IconSparkles },
