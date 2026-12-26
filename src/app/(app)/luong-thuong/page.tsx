@@ -84,11 +84,29 @@ function formatPercent(v: number | null) {
   return `${(v * 100).toLocaleString("vi-VN", { maximumFractionDigits: 1 })}%`;
 }
 
+// 26/12/2026: tam dung trang nay theo yeu cau cua ASM. Buoi cong truoc day dem
+// tu 2 bang cham cong tren Supabase, cac bang do da ngung cap nhat. Khi da co
+// nguon buoi cong moi thi doi thanh false de mo lai.
+const TAM_DUNG: boolean = true;
+
 export default async function LuongThuongPage({
   searchParams,
 }: {
   searchParams: Promise<{ thang?: string; ss?: string }>;
 }) {
+  if (TAM_DUNG) {
+    return (
+      <div className="mx-auto max-w-[1600px] p-6 lg:p-8">
+        <PageHeader title="Lương - Thưởng" />
+        <Card>
+          <EmptyState>
+            Trang này đang tạm dừng để thay nguồn dữ liệu buổi công. Kết quả KPIs vẫn xem ở trang Tiến độ KPI.
+          </EmptyState>
+        </Card>
+      </div>
+    );
+  }
+
   const sp = await searchParams;
   const supabase = await createClient();
 

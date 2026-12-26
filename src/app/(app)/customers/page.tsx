@@ -9,7 +9,7 @@ import CustomerProductDetail from "@/components/customer-product-detail";
 import CustomersTabs from "@/components/customers-tabs";
 import TheoDoiSection from "./theo-doi-section";
 import { Card, PageHeader, Badge, EmptyState, StatCard } from "@/components/ui";
-import { IconUsers, IconAlert, IconClock } from "@/components/icons";
+import { IconUsers, IconAlert } from "@/components/icons";
 import { Suspense } from "react";
 
 type EmployeeRow = { ma_nhan_vien: string; ten_nhan_vien: string | null; ss: string | null };
@@ -56,18 +56,19 @@ function normCode(code: string | null | undefined) {
   return (code ?? "").replace(/\D/g, "").replace(/^0+/, "") || code || "";
 }
 
+// Cac nhan tinh theo ngay ghe tham (active_followup, followup_due, overdue) da
+// an 26/12/2026: ngay ghe khong con cap nhat vao Supabase, call xem tren So tay.
+// Muc do rui ro cua cac khach nay cung tinh tu ngay ghe nen an theo.
+const NHIP_THEO_NGAY_GHE = new Set(["active_followup", "followup_due", "overdue"]);
+
 const NHIP_LABEL: Record<string, string> = {
-  active_followup: "Đang theo dõi",
-  followup_due: "Đến hạn follow-up",
-  overdue: "Quá hạn chăm sóc",
+  pending_handover: "Chờ bàn giao",
   unassigned_critical: "Chưa có người phụ trách",
   inactive: "Không hoạt động",
 };
 
 const NHIP_TONE: Record<string, "success" | "warning" | "danger" | "neutral"> = {
-  active_followup: "success",
-  followup_due: "warning",
-  overdue: "danger",
+  pending_handover: "warning",
   unassigned_critical: "danger",
   inactive: "neutral",
 };
@@ -249,18 +250,12 @@ export default async function CustomersPage({
         </p>
       )}
 
-      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
         <StatCard
           label="Tổng số khách hàng"
           value={(dash?.stats.tong_khach ?? 0).toLocaleString("vi-VN")}
           icon={<IconUsers className="h-5 w-5" />}
           tone="brand"
-        />
-        <StatCard
-          label="Khách quá hạn chăm sóc"
-          value={(dash?.stats.qua_han ?? 0).toLocaleString("vi-VN")}
-          icon={<IconClock className="h-5 w-5" />}
-          tone="warning"
         />
         <StatCard
           label="Khách chưa có người phụ trách"
@@ -292,7 +287,7 @@ export default async function CustomersPage({
                   <th className="px-3 py-2.5 font-medium">Tỉnh</th>
                   <th className="px-3 py-2.5 font-medium">Nhóm kênh</th>
                   <th className="px-3 py-2.5 font-medium">NV phụ trách</th>
-                  <th className="px-3 py-2.5 font-medium">Trạng thái nhịp</th>
+                  <th className="px-3 py-2.5 font-medium">Trạng thái</th>
                   <th className="px-3 py-2.5 font-medium">Mức độ rủi ro</th>
                   <th className="px-3 py-2.5 font-medium">Cần lặp đơn</th>
                   <th className="px-3 py-2.5 font-medium">Mua gần nhất</th>
@@ -303,6 +298,7 @@ export default async function CustomersPage({
               <tbody>
                 {khachRows.map((k) => {
                   const nvCode = normCode(k.ma_nhan_vien_phu_trach);
+                  const anNhip = NHIP_THEO_NGAY_GHE.has(k.trang_thai_nhip ?? "");
                   const dtThangNay = k.doanh_thu_thang_nay ?? 0;
                   const dtThangTruoc = k.doanh_thu_thang_truoc ?? 0;
                   return (
@@ -326,7 +322,7 @@ export default async function CustomersPage({
                           : "—"}
                       </td>
                       <td className="px-3 py-2.5">
-                        {k.trang_thai_nhip ? (
+                        {k.trang_thai_nhip && !anNhip ? (
                           <Badge tone={NHIP_TONE[k.trang_thai_nhip] ?? "neutral"}>
                             {NHIP_LABEL[k.trang_thai_nhip] ?? k.trang_thai_nhip}
                           </Badge>
@@ -340,7 +336,7 @@ export default async function CustomersPage({
                         ) : null}
                       </td>
                       <td className="px-3 py-2.5">
-                        {k.muc_do_rui_ro ? (
+                        {k.muc_do_rui_ro && !anNhip ? (
                           <Badge tone={RUI_RO_TONE[k.muc_do_rui_ro] ?? "neutral"}>
                             {RUI_RO_LABEL[k.muc_do_rui_ro] ?? k.muc_do_rui_ro}
                           </Badge>
