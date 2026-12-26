@@ -7,8 +7,7 @@ import SsFilter from "@/components/ss-filter";
 import NvFilter from "@/components/nv-filter";
 import { formatVnd } from "@/lib/sales-channel";
 import { ghepTenMa, hienThiKhach } from "@/lib/display";
-import { Card, PageHeader, EmptyState, Avatar, Badge } from "@/components/ui";
-import { IconClock, IconUsers } from "@/components/icons";
+import { Card, PageHeader, EmptyState, Avatar } from "@/components/ui";
 import { getCurrentEmployee } from "@/lib/current-employee";
 import KpiTabs from "@/components/kpi-tabs";
 import {
@@ -86,18 +85,12 @@ type CongViecTuanSummary = {
   top_khan: CongViecKhan[];
 };
 
-// Ket qua tra ve tu RPC get_kpi_market_activity/get_kpi_last_visit (Postgres
-// function) - thay the viec tai TOAN BO dong cham cong/doanh so tho cua
-// thang ve JS de tu dem/gop, gio Postgres tong hop san. Xem migration
-// "add_kpi_market_activity_rpc" / "split_kpi_market_activity_and_last_visit_rpc".
-type MarketActivityRow = { code: string; calls: number; khach: number };
-type VisitCountRow = { code: string; ma_khach: string; so_lan: number };
+// Ket qua tra ve tu RPC get_kpi_market_activity: cac cap (NV, khach, san
+// pham) da co don trong thang. Phan cham cong da go bo 25/12/2026, call xem
+// truc tiep tren So tay CPC1HN.
 type LapDonKeyRow = { code: string; ma_khach: string; san_pham: string };
-type LastVisitRow = { code: string; ma_khach: string; last_checkin: string };
 type KpiMarketActivity = {
   source: "tong" | "hien_tai";
-  market_activity: MarketActivityRow[];
-  visit_count: VisitCountRow[];
   da_lap_don: LapDonKeyRow[];
 };
 
@@ -129,7 +122,6 @@ function canhBaoBadge(mucDo: string | null) {
 
 function ketQuaThucHienBadge(kq: string) {
   if (kq === "Đã lặp đơn") return "bg-emerald-100 text-emerald-700";
-  if (kq.startsWith("Đã viếng thăm")) return "bg-amber-100 text-amber-700";
   return "bg-red-100 text-red-700";
 }
 
@@ -348,10 +340,6 @@ export default async function KpiPage({
     .split("-")
     .map(Number);
 
-  // Chấm công phải đúng tháng đang xem (không phải "tháng hiện tại" theo
-  // đồng hồ thật) — dữ liệu 1 tháng có thể nằm ở "Du lieu cham cong 3 thang"
-  // (đã lưu trữ) hoặc "Du lieu cham cong thang hien tai" (đang chạy), nên lọc
-  // theo khoảng ngày và gộp cả 2 bảng, giống cách xử lý doanh số.
   const dauThang = `${namDanhGia}-${String(thangDanhGia).padStart(2, "0")}-01`;
   const [namThangSau, thangThangSau] =
     thangDanhGia === 12 ? [namDanhGia + 1, 1] : [namDanhGia, thangDanhGia + 1];
@@ -369,7 +357,7 @@ export default async function KpiPage({
       .select('"Mã nhân viên":ma_nhan_vien,"Tên nhân viên":ten_nhan_vien,"Vị trí":vi_tri,SS:ss')
       .neq("vi_tri", "ASM")
       .order("ten_nhan_vien", { ascending: true }),
-    // Tong hop cham cong/doanh so ca thang chay trong Postgres (RPC) thay vi
+    // Tong hop doanh so ca thang chay trong Postgres (RPC) thay vi
     // tai toan bo dong tho ve JS - xem cac ham nay trong migration.
     supabase.rpc("get_kpi_market_activity", {
       p_nam: namDanhGia ?? 0,
@@ -396,28 +384,11 @@ export default async function KpiPage({
     daLapDonSet.add(`${r.code}|${r.ma_khach}|${r.san_pham}`);
   }
 
-  // Số lần viếng thăm (check-in) của từng cặp (NV, mã khách) trong tháng
-  // đang xem — dùng chung dữ liệu chấm công đã lọc đúng tháng ở trên.
-  const visitCountThisMonth = new Map<string, number>();
-  for (const r of marketActivity?.visit_count ?? []) {
-    visitCountThisMonth.set(`${r.code}|${r.ma_khach}`, r.so_lan);
-  }
-
   // Chỉ giữ kỳ phân tích mới nhất của danh sách Khẩn/Ưu tiên/Mồ côi.
   const allPhanLoai = (phanLoaiRes.data ?? []) as PhanLoaiRow[];
   const latestKy = Math.max(0, ...allPhanLoai.map((r) => parseThangDanhGia(r.thang_danh_gia)));
   const phanLoaiRows = allPhanLoai.filter(
     (r) => parseThangDanhGia(r.thang_danh_gia) === latestKy,
-  );
-
-  // Lần viếng thăm gần nhất của từng NV tại từng khách trong danh sách cần
-  // tập trung — gộp bảng chấm công 3 tháng và tháng hiện tại.
-  const focusCustomerCodes = Array.from(
-    new Set(
-      phanLoaiRows
-        .map((r) => (r.ma_khach ?? "").trim().toUpperCase())
-        .filter(Boolean),
-    ),
   );
 
   const kpiRows = (kpiRes.data ?? []) as KpiRow[];
@@ -455,15 +426,14 @@ export default async function KpiPage({
     new Set(scopedEmployees.map((e) => e["Mã nhân viên"]).filter(Boolean)),
   );
 
-  // 3 truy van sau day KHONG phu thuoc lan nhau (chi can du lieu tu
+  // 2 truy van sau day KHONG phu thuoc lan nhau (chi can du lieu tu
   // Promise.all dau tien o tren + searchParams) nhung truoc day chay TUAN
   // TU (moi cai doi cai truoc xong) - gay them 2 vong round-trip Ohio<->Tokyo
   // khong can thiet cho moi lan tai trang /kpi. Gop lai chay SONG SONG bang
   // 1 Promise.all giam con 1 vong, khong doi bat ky logic/dieu kien nao
   // (van giu nguyen: bo qua truy van khach_hang_master neu kpiMaKhachList
   // rong, bo qua get_cong_viec_tuan_summary neu scopedNvCodes rong).
-  const [lastVisitRes, khachMasterRes, congViecRes] = await Promise.all([
-    supabase.rpc("get_kpi_last_visit", { p_focus_ma_khach: focusCustomerCodes }),
+  const [khachMasterRes, congViecRes] = await Promise.all([
     kpiMaKhachList.length > 0
       ? supabase
           .from("khach_hang_master")
@@ -479,11 +449,6 @@ export default async function KpiPage({
         })
       : Promise.resolve({ data: null, error: null }),
   ]);
-
-  const lastVisitByKey = new Map<string, string>();
-  for (const r of (lastVisitRes.data ?? []) as LastVisitRow[]) {
-    lastVisitByKey.set(`${r.code}|${r.ma_khach}`, r.last_checkin);
-  }
 
   const tenKhachByMa = new Map<string, string>();
   for (const k of (khachMasterRes.data ?? []) as { ma_khach: string; ten_khach: string | null }[]) {
@@ -506,15 +471,6 @@ export default async function KpiPage({
   }
 
   const error = kpiRes.error ?? empRes.error ?? marketActivityRes.error ?? phanLoaiRes.error;
-
-  // Hoạt động thị trường trong tháng đang xem (selectedMonth, không phải
-  // tháng hiện tại theo đồng hồ) theo NV: số call (lượt chấm công) và số
-  // khách hàng đã viếng thăm (đếm mã khách duy nhất) - da loai tru check-in
-  // tai Van phong ("VP...") ngay trong RPC get_kpi_market_activity.
-  const chamCongByCode = new Map<string, { calls: number; khach: number }>();
-  for (const r of marketActivity?.market_activity ?? []) {
-    chamCongByCode.set(r.code, { calls: r.calls, khach: r.khach });
-  }
 
   const kpiByCode = new Map<string, KpiRow[]>();
   for (const r of kpiRows) {
@@ -541,18 +497,9 @@ export default async function KpiPage({
     code: normCode(e["Mã nhân viên"]),
     name: e["Tên nhân viên"] ?? e["Mã nhân viên"],
     kpis: kpiByCode.get(normCode(e["Mã nhân viên"])) ?? [],
-    soCall: chamCongByCode.get(normCode(e["Mã nhân viên"]))?.calls ?? 0,
-    soKhach: chamCongByCode.get(normCode(e["Mã nhân viên"]))?.khach ?? 0,
     focus: phanLoaiByCode.get(normCode(e["Mã nhân viên"])) ?? [],
     congViec: congViecByCode.get(normCode(e["Mã nhân viên"])) ?? null,
   }));
-
-  function formatVisit(iso: string | undefined) {
-    if (!iso) return null;
-    const d = new Date(iso);
-    if (isNaN(d.getTime())) return null;
-    return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
-  }
 
   return (
     <div className="mx-auto max-w-[1600px] p-6 lg:p-8">
@@ -588,7 +535,7 @@ export default async function KpiPage({
       )}
 
       <div className="space-y-6">
-        {groups.map(({ code, name, kpis, soCall, soKhach, focus, congViec }) => {
+        {groups.map(({ code, name, kpis, focus, congViec }) => {
           const codeMoi = chiTieuSummary(kpis, "Code mới");
           const moiMoiSptt = nguongNhomSummary(kpis, "Mở mới SPTT");
           const moiMoi = nguongNhomSummary(kpis, "Mở mới");
@@ -602,14 +549,6 @@ export default async function KpiPage({
               <div className="flex items-center gap-2.5">
                 <Avatar name={name ?? code} />
                 <h2 className="text-sm font-semibold text-slate-900">{ghepTenMa(name, code)}</h2>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge tone="info">
-                  <IconClock className="h-3 w-3" /> {soCall} call
-                </Badge>
-                <Badge tone="brand">
-                  <IconUsers className="h-3 w-3" /> {soKhach} khách đã thăm
-                </Badge>
               </div>
             </div>
             {(doanhSoKeDonPMKpi ||
@@ -894,7 +833,6 @@ export default async function KpiPage({
                         <th className="py-1.5 pr-3 font-medium">Khách hàng</th>
                         <th className="py-1.5 pr-3 font-medium">Sản phẩm</th>
                         <th className="py-1.5 pr-3 font-medium">Lấy hàng gần nhất</th>
-                        <th className="py-1.5 pr-3 font-medium">Viếng thăm gần nhất</th>
                         <th className="py-1.5 font-medium">Kết quả thực hiện</th>
                       </tr>
                     </thead>
@@ -902,15 +840,11 @@ export default async function KpiPage({
                       {focus.map((f, i) => {
                         const maKhachNorm = (f.ma_khach ?? "").trim().toUpperCase();
                         const sanPhamNorm = (f.ten_san_pham ?? "").trim().toLowerCase();
-                        const visit = formatVisit(lastVisitByKey.get(`${code}|${maKhachNorm}`));
-                        const soLanVieng = visitCountThisMonth.get(`${code}|${maKhachNorm}`) ?? 0;
                         const ketQuaThucHien = daLapDonSet.has(
                           `${code}|${maKhachNorm}|${sanPhamNorm}`,
                         )
                           ? "Đã lặp đơn"
-                          : soLanVieng > 0
-                            ? `Đã viếng thăm ${soLanVieng} lần trong tháng ${thangDanhGia}`
-                            : "Chưa viếng thăm";
+                          : "Chưa lặp đơn";
                         return (
                           <tr key={i} className="border-b border-slate-100 last:border-0">
                             <td className="py-1.5 pr-3">
@@ -935,13 +869,6 @@ export default async function KpiPage({
                             </td>
                             <td className="py-1.5 pr-3 text-slate-700">
                               {f.don_gan_nhat || "—"}
-                            </td>
-                            <td className="py-1.5 pr-3">
-                              {visit ? (
-                                <span className="text-slate-700">{visit}</span>
-                              ) : (
-                                <span className="text-red-600">Chưa từng viếng thăm</span>
-                              )}
                             </td>
                             <td className="py-1.5">
                               <span

@@ -35,7 +35,6 @@ export type CanhBaoItem = {
   planNv: string | null;
   planGiaoBoi: string | null;
   daLenKeHoach: boolean;
-  daViengTham: boolean;
   maSsPhuTrach: string | null;
 };
 
@@ -51,7 +50,6 @@ type RpcRow = {
   plan_nv: string | null;
   plan_giao_boi: string | null;
   da_len_ke_hoach: boolean;
-  da_vieng_tham: boolean;
   ma_ss_phu_trach: string | null;
 };
 
@@ -144,7 +142,6 @@ export default async function TheoDoiSection({
     planNv: r.plan_nv,
     planGiaoBoi: r.plan_giao_boi,
     daLenKeHoach: r.da_len_ke_hoach,
-    daViengTham: r.da_vieng_tham,
     maSsPhuTrach: r.ma_ss_phu_trach,
   }));
 
@@ -160,18 +157,7 @@ export default async function TheoDoiSection({
     );
   }
 
-  // Muc "Da hoan thanh tuan nay" (da tick + da viengly tham) mac dinh an theo
-  // yeu cau: chi giu hien nhung muc CHUA dua vao lich HOAC da dua vao nhung
-  // chua duoc viengly tham.
-  const canXuLy: CanhBaoItem[] = [];
-  const daHoanThanh: CanhBaoItem[] = [];
-  for (const item of danhSach) {
-    if (item.daLenKeHoach && item.daViengTham) {
-      daHoanThanh.push(item);
-    } else {
-      canXuLy.push(item);
-    }
-  }
+  const canXuLy = [...danhSach];
 
   canXuLy.sort((a, b) => {
     const diff = MUC_DO_ORDER[b.mucDo] - MUC_DO_ORDER[a.mucDo];
@@ -317,7 +303,6 @@ export default async function TheoDoiSection({
                       tenNvDaGiao={tenNvDaGiao}
                       danhSachNv={danhSachNvCungSs}
                       daLenKeHoach={item.daLenKeHoach}
-                      daViengTham={item.daViengTham}
                       giaoBoi={item.planGiaoBoi}
                       chePDo={chePDo}
                     />
@@ -329,11 +314,6 @@ export default async function TheoDoiSection({
         ))}
       </div>
 
-      {daHoanThanh.length > 0 && (
-        <p className="mt-4 text-xs text-slate-400">
-          {daHoanThanh.length} mục đã lên kế hoạch và đã được ghé thăm trong tuần này — đã ẩn khỏi danh sách trên.
-        </p>
-      )}
     </div>
   );
 }

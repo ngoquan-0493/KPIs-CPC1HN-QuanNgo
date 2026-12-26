@@ -12,10 +12,8 @@ import {
   nvXacNhanNhanViec,
   nvTuChoiDeXuat,
   getChiTietKhachHangRuiRo,
-  getChamCongTrongTuan,
   getDonHangTrongTuan,
   type KhachHangRuiRo,
-  type ChamCongDoiChieu,
   type DonHangDoiChieu,
 } from "@/app/(app)/ai-review/actions";
 import { Card, Badge } from "@/components/ui";
@@ -480,35 +478,6 @@ function chamCongLabel(t: string | null) {
   return { text: t, tone: "neutral" as const };
 }
 
-function ChamCongDoiChieuList({ rows, loading }: { rows: ChamCongDoiChieu[] | null; loading: boolean }) {
-  if (loading) return <p className="mt-2 text-xs text-slate-400">Đang tải dữ liệu chấm công…</p>;
-  if (rows === null) return null;
-  if (rows.length === 0) {
-    return (
-      <p className="mt-2 text-xs text-slate-400">
-        Không có dữ liệu chấm công nào của nhân viên này trong khoảng thời gian của việc.
-      </p>
-    );
-  }
-  return (
-    <div className="mt-2 max-h-56 space-y-1.5 overflow-y-auto rounded-xl border border-slate-200 bg-slate-50 p-2">
-      {rows.map((r, i) => (
-        <div key={i} className="rounded-lg bg-white p-2 text-[11px] shadow-sm">
-          <div className="flex items-center justify-between gap-2">
-            <span className="font-medium text-slate-800">{r.ten_khach_hang ?? r.ma_khach ?? "—"}</span>
-            <span className="shrink-0 text-slate-400">
-              {r.thoi_gian_checkin ? new Date(r.thoi_gian_checkin).toLocaleString("vi-VN") : "—"}
-            </span>
-          </div>
-          {r.ten_nhiem_vu && <p className="text-slate-500">{r.ten_nhiem_vu}</p>}
-          {r.bao_cao && <p className="mt-1 text-slate-600">Báo cáo: {r.bao_cao}</p>}
-          {r.ket_qua && <p className="text-slate-600">Kết quả: {r.ket_qua}</p>}
-        </div>
-      ))}
-    </div>
-  );
-}
-
 function formatTien(n: number | null) {
   if (n === null || n === undefined) return "—";
   return n.toLocaleString("vi-VN");
@@ -565,27 +534,23 @@ function trichMaKhach(...texts: (string | null | undefined)[]): string[] {
 }
 
 // Neu de xuat neu ro khach hang can tap trung (maKhachList khong rong): hien
-// so lan ghe + chi tiet don hang RIENG cho tung khach do. Neu de xuat chung
+// chi tiet don hang RIENG cho tung khach do. Neu de xuat chung
 // chung (khong ma khach nao): chi hien so tong quan ca tuan, khong can liet
 // ke tung dong - dung nhu yeu cau cua ASM (do xuat cu the can doi chieu sau,
 // do xuat chung chung chi can biet tong the co on khong).
 function DoiChieuTomTat({
   maKhachList,
-  chamCongRows,
   donHangRows,
-  loadingChamCong,
   loadingDonHang,
 }: {
   maKhachList: string[];
-  chamCongRows: ChamCongDoiChieu[] | null;
   donHangRows: DonHangDoiChieu[] | null;
-  loadingChamCong: boolean;
   loadingDonHang: boolean;
 }) {
-  if (loadingChamCong || loadingDonHang) {
+  if (loadingDonHang) {
     return <p className="mt-2 text-xs text-slate-400">Đang tải dữ liệu đối chiếu…</p>;
   }
-  if (chamCongRows === null || donHangRows === null) return null;
+  if (donHangRows === null) return null;
 
   if (maKhachList.length > 0) {
     return (
@@ -594,10 +559,9 @@ function DoiChieuTomTat({
           Đề xuất nêu rõ khách hàng cần tập trung — đối chiếu riêng từng khách:
         </p>
         {maKhachList.map((ma) => {
-          const gheTham = chamCongRows.filter((r) => (r.ma_khach ?? "").toUpperCase() === ma);
           const donHang = donHangRows.filter((r) => (r.ma_khach ?? "").toUpperCase() === ma);
           const tongDoanhThu = donHang.reduce((s, r) => s + (r.doanh_thu ?? 0), 0);
-          const ten = gheTham[0]?.ten_khach_hang ?? donHang[0]?.ten_khach ?? null;
+          const ten = donHang[0]?.ten_khach ?? null;
           return (
             <div key={ma} className="rounded-lg bg-white p-2 text-[11px] shadow-sm">
               <p className="font-medium text-slate-800">
@@ -605,8 +569,7 @@ function DoiChieuTomTat({
                 {ten ? ` — ${ten}` : ""}
               </p>
               <p className="text-slate-600">
-                Ghé thăm: <span className="font-medium">{gheTham.length} lần</span> · Đơn hàng:{" "}
-                <span className="font-medium">{donHang.length}</span> · Doanh thu:{" "}
+                Đơn hàng: <span className="font-medium">{donHang.length}</span> · Doanh thu:{" "}
                 <span className="font-medium text-emerald-700">{formatTien(tongDoanhThu)}</span>
               </p>
               {donHang.length > 0 && (
@@ -619,9 +582,9 @@ function DoiChieuTomTat({
                   ))}
                 </div>
               )}
-              {gheTham.length === 0 && donHang.length === 0 && (
+              {donHang.length === 0 && (
                 <p className="text-amber-600">
-                  Chưa ghé thăm, chưa có đơn hàng nào của khách này trong tuần.
+                  Chưa có đơn hàng nào của khách này trong tuần.
                 </p>
               )}
             </div>
@@ -634,8 +597,7 @@ function DoiChieuTomTat({
   const tongDoanhThu = donHangRows.reduce((s, r) => s + (r.doanh_thu ?? 0), 0);
   return (
     <div className="mt-2 rounded-xl bg-slate-50 p-2 text-[11px] text-slate-700">
-      Đề xuất chung chung — tổng quan trong tuần: <span className="font-medium">{chamCongRows.length}</span>{" "}
-      lượt ghé thăm · <span className="font-medium">{donHangRows.length}</span> đơn hàng ·{" "}
+      Đề xuất chung chung — tổng quan trong tuần: <span className="font-medium">{donHangRows.length}</span> đơn hàng ·{" "}
       <span className="font-medium text-emerald-700">{formatTien(tongDoanhThu)}</span> doanh thu
     </div>
   );
@@ -663,9 +625,6 @@ export function XacNhanKetQuaCard({
   const [isPending, startTransition] = useTransition();
   const [confirmRevert, setConfirmRevert] = useState(false);
   const [lyDoChinhSua, setLyDoChinhSua] = useState("");
-  const [showChamCong, setShowChamCong] = useState(false);
-  const [chamCongRows, setChamCongRows] = useState<ChamCongDoiChieu[] | null>(null);
-  const [loadingChamCong, setLoadingChamCong] = useState(false);
   const [showDonHang, setShowDonHang] = useState(false);
   const [donHangRows, setDonHangRows] = useState<DonHangDoiChieu[] | null>(null);
   const [loadingDonHang, setLoadingDonHang] = useState(false);
@@ -692,22 +651,6 @@ export function XacNhanKetQuaCard({
   useEffect(() => {
     if (!tuanBatDau || !hanHoanThanh) return;
 
-    async function loadChamCong() {
-      setLoadingChamCong(true);
-      try {
-        const rows = await getChamCongTrongTuan(
-          feedback.ma_nhan_vien_thuc_hien,
-          tuanBatDau!,
-          hanHoanThanh!,
-        );
-        setChamCongRows(rows);
-      } catch {
-        setChamCongRows([]);
-      } finally {
-        setLoadingChamCong(false);
-      }
-    }
-
     async function loadDonHang() {
       setLoadingDonHang(true);
       try {
@@ -724,13 +667,8 @@ export function XacNhanKetQuaCard({
       }
     }
 
-    loadChamCong();
     loadDonHang();
   }, [feedback.ma_nhan_vien_thuc_hien, tuanBatDau, hanHoanThanh]);
-
-  function handleToggleChamCong() {
-    setShowChamCong((v) => !v);
-  }
 
   function handleToggleDonHang() {
     setShowDonHang((v) => !v);
@@ -803,21 +741,13 @@ export function XacNhanKetQuaCard({
       {!confirmRevert && (
         <DoiChieuTomTat
           maKhachList={maKhachList}
-          chamCongRows={chamCongRows}
           donHangRows={donHangRows}
-          loadingChamCong={loadingChamCong}
           loadingDonHang={loadingDonHang}
         />
       )}
 
       {!confirmRevert && (
         <div className="mt-1.5 flex flex-wrap gap-3">
-          <button
-            onClick={handleToggleChamCong}
-            className="text-[11px] font-medium text-blue-700 hover:underline"
-          >
-            {showChamCong ? "Ẩn danh sách chấm công ▲" : "Xem toàn bộ danh sách chấm công ▼"}
-          </button>
           <button
             onClick={handleToggleDonHang}
             className="text-[11px] font-medium text-emerald-700 hover:underline"
@@ -827,9 +757,6 @@ export function XacNhanKetQuaCard({
         </div>
       )}
 
-      {showChamCong && !confirmRevert && (
-        <ChamCongDoiChieuList rows={chamCongRows} loading={loadingChamCong} />
-      )}
       {showDonHang && !confirmRevert && (
         <DonHangDoiChieuList rows={donHangRows} loading={loadingDonHang} />
       )}

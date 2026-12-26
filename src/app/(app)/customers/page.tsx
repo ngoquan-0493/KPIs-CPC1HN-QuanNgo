@@ -16,7 +16,7 @@ type EmployeeRow = { ma_nhan_vien: string; ten_nhan_vien: string | null; ss: str
 
 // Mot dong ket qua tra ve tu RPC get_customers_dashboard (Postgres function) -
 // toan bo phan tim kiem + lam giau du lieu (nhip cham soc, doanh thu thang
-// nay/truoc, so lan ghe tham, canh bao lap don...) chay het trong Postgres
+// nay/truoc, canh bao lap don...) chay het trong Postgres
 // thay vi 2 vong round-trip noi tiep (tim kiem khach hang -> roi moi 7 truy
 // van rieng cho tung loai du lieu lien quan) nhu truoc day. Xem migration
 // "add_customers_dashboard_rpc" / "fix_customers_dashboard_ss_filter".
@@ -30,7 +30,6 @@ type CustomerDashboardRow = {
   ma_nhan_vien_phu_trach: string | null;
   ma_ss_phu_trach: string | null;
   ngay_mua_gan_nhat: string | null;
-  ngay_tuong_tac_gan_nhat: string | null;
   next_action: string | null;
   ngay_follow_up_tiep_theo: string | null;
   trang_thai_nhip: string | null;
@@ -40,7 +39,6 @@ type CustomerDashboardRow = {
   so_san_pham_da_mua: number | null;
   doanh_thu_thang_nay: number | null;
   doanh_thu_thang_truoc: number | null;
-  so_lan_ghe_tham: number | null;
   lap_don_muc_do: string | null;
   lap_don_so_luong: number | null;
 };
@@ -297,7 +295,7 @@ export default async function CustomersPage({
                   <th className="px-3 py-2.5 font-medium">Trạng thái nhịp</th>
                   <th className="px-3 py-2.5 font-medium">Mức độ rủi ro</th>
                   <th className="px-3 py-2.5 font-medium">Cần lặp đơn</th>
-                  <th className="px-3 py-2.5 font-medium">Viếng thăm</th>
+                  <th className="px-3 py-2.5 font-medium">Mua gần nhất</th>
                   <th className="px-3 py-2.5 font-medium">Doanh thu tháng này</th>
                   <th className="px-4 py-2.5 font-medium">Chi tiết</th>
                 </tr>
@@ -362,13 +360,7 @@ export default async function CustomersPage({
                           "—"
                         )}
                       </td>
-                      <td className="px-3 py-2.5 text-slate-700">
-                        <p>{k.so_lan_ghe_tham ?? 0} lần trong tháng</p>
-                        <p className="mt-0.5 text-xs text-slate-400">
-                          Gần nhất: {k.ngay_tuong_tac_gan_nhat || "—"}
-                        </p>
-                        <p className="text-xs text-slate-400">Mua gần nhất: {k.ngay_mua_gan_nhat || "—"}</p>
-                      </td>
+                      <td className="px-3 py-2.5 text-slate-700">{k.ngay_mua_gan_nhat || "—"}</td>
                       <td className="px-3 py-2.5 tabular-nums text-slate-700">
                         <p>{formatVnd(dtThangNay)}</p>
                         <p className="mt-0.5 text-xs">{renderDelta(dtThangNay, dtThangTruoc)}</p>

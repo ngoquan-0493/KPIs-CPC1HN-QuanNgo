@@ -30,7 +30,6 @@ export default function TheoDoiToggle({
   tenNvDaGiao,
   danhSachNv,
   daLenKeHoach,
-  daViengTham,
   giaoBoi,
   chePDo,
 }: {
@@ -51,7 +50,6 @@ export default function TheoDoiToggle({
   // la co the chon binh thuong. Bug xac nhan 25/9/2026.
   danhSachNv: { code: string; name: string; khaDung?: boolean }[];
   daLenKeHoach: boolean;
-  daViengTham: boolean;
   giaoBoi: string | null;
   chePDo: "tu_tick" | "giao_viec" | "chi_xem";
 }) {
@@ -143,11 +141,9 @@ export default function TheoDoiToggle({
   }
 
   const nhanTrangThai = checked
-    ? daViengTham
-      ? "Đã lên kế hoạch · đã ghé thăm"
-      : giaoBoi
-        ? "SS/ASM đã giao · chờ ghé thăm"
-        : "Đã lên kế hoạch tuần này"
+    ? giaoBoi
+      ? "SS/ASM đã giao"
+      : "Đã lên kế hoạch tuần này"
     : null;
 
   if (chePDo === "chi_xem") {

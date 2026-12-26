@@ -491,37 +491,6 @@ export async function nvTuChoiDeXuat(id: number, lyDo: string) {
   revalidatePath("/ai-review");
 }
 
-export type ChamCongDoiChieu = {
-  ma_khach: string | null;
-  ten_khach_hang: string | null;
-  ten_nhiem_vu: string | null;
-  bao_cao: string | null;
-  ket_qua: string | null;
-  thoi_gian_checkin: string | null;
-};
-
-// Lay danh sach chi tiet cham cong (check-in/bao_cao) cua 1 NV trong khoang
-// ngay cua 1 cong viec, de SS/ASM doi chieu bang mat truoc khi xac nhan ket
-// qua - khong khop theo ma khach/san pham cu the (xem trao doi thiet ke:
-// phan_hoi_hoc_tu_ai khong co cot ma khach chuan hoa de khop chinh xac).
-export async function getChamCongTrongTuan(
-  maNhanVien: string,
-  tuanBatDau: string,
-  hanHoanThanh: string,
-): Promise<ChamCongDoiChieu[]> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("Du lieu cham cong thang hien tai")
-    .select("ma_khach,ten_khach_hang,ten_nhiem_vu,bao_cao,ket_qua,thoi_gian_checkin")
-    .eq("ma_nhan_vien", maNhanVien)
-    .gte("thoi_gian_checkin", `${tuanBatDau}T00:00:00`)
-    .lte("thoi_gian_checkin", `${hanHoanThanh}T23:59:59`)
-    .order("thoi_gian_checkin", { ascending: false })
-    .limit(100);
-  if (error) throw new Error(error.message);
-  return (data ?? []) as ChamCongDoiChieu[];
-}
-
 export type DonHangDoiChieu = {
   ma_khach: string | null;
   ten_khach: string | null;
@@ -545,8 +514,7 @@ export type DonHangDoiChieu = {
 //   (da kiem tra truc tiep: max(ngay) la ngay cuoi thang truoc tai thoi diem
 //   viet ham nay). Van giu de doi chieu duoc cac cong viec cua thang cu.
 //
-// Gop ca hai, khong khop theo ma khach/san pham cu the vi ly do tuong tu
-// getChamCongTrongTuan o tren.
+// Gop ca hai, khong khop theo ma khach/san pham cu the.
 export async function getDonHangTrongTuan(
   maNhanVien: string,
   tuanBatDau: string,
