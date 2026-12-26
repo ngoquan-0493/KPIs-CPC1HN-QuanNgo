@@ -10,7 +10,7 @@ import KeHoachNhanVien from "./ke-hoach-nhan-vien";
 
 // Ke hoach thang: tu dong viec (khach x san pham) den chi tieu KPIs. SS chinh va gui, ASM duyet thi moi ghi KPIs.
 
-type ThamSo = { thang?: string; ss?: string; nv?: string };
+type ThamSo = { thang?: string; ss?: string; nv?: string; xem?: string };
 
 function thangMacDinh(ds: string[]): string {
   // Dang trong thang nao thi mo thang do, chua co thi mo thang gan nhat sau do.
@@ -33,7 +33,7 @@ async function NoiDung({ sp, thang, maMinh, viTri }: { sp: ThamSo; thang: string
   if (maNv) {
     const nv = tq.nv.find((n) => n.ma === maNv);
     if (!nv) return <EmptyState>Không tìm thấy nhân viên này trong phạm vi anh/chị quản lý.</EmptyState>;
-    const p = new URLSearchParams({ thang, ...(sp.ss ? { ss: sp.ss } : {}) });
+    const p = new URLSearchParams({ thang, ...(sp.ss ? { ss: sp.ss } : {}), ...(sp.xem === "bang" ? { xem: "bang" } : {}) });
     return (
       <>
         {viTri !== "NVKD" && (
@@ -53,7 +53,7 @@ async function NoiDung({ sp, thang, maMinh, viTri }: { sp: ThamSo; thang: string
       </>
     );
   }
-  return <BangNhanVien nv={tq.nv} ss={sp.ss ?? ""} thang={thang} laAsm={viTri === "ASM"} />;
+  return <BangNhanVien nv={tq.nv} ss={sp.ss ?? ""} thang={thang} laAsm={viTri === "ASM"} xem={sp.xem === "bang" ? "bang" : "bieu-do"} />;
 }
 
 export default async function KeHoachThangPage({ searchParams }: { searchParams: Promise<ThamSo> }) {
@@ -72,7 +72,7 @@ export default async function KeHoachThangPage({ searchParams }: { searchParams:
         actions={thang ? <MonthSelector months={dsThang} selected={thang} /> : undefined}
       />
       {thang ? (
-        <Suspense key={`${thang}|${sp.nv ?? ""}|${sp.ss ?? ""}`} fallback={<div className="h-64 animate-pulse rounded-2xl bg-slate-100" />}>
+        <Suspense key={`${thang}|${sp.nv ?? ""}|${sp.ss ?? ""}|${sp.xem ?? ""}`} fallback={<div className="h-64 animate-pulse rounded-2xl bg-slate-100" />}>
           <NoiDung sp={sp} thang={thang} maMinh={employee["Mã nhân viên"]} viTri={employee["Vị trí"]} />
         </Suspense>
       ) : error ? (
