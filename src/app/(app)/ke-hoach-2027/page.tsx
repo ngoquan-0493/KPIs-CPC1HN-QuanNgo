@@ -70,7 +70,8 @@ async function NoiDung({ sp, tab, viTri }: { sp: ThamSo; tab: string; viTri: str
     return Promise.resolve({ data: null, error: null });
   };
   const [tqRes, tabRes, lsRes, tenRes] = await Promise.all([
-    supabase.rpc("kh27_tong_quan", { f: tab === "tong-quan" ? f : {} }),
+    // Cac tab khac chi can vi_tri, thiet lap, danh sach NV: khung = "1" bo qua phan tinh tong hop (180-450 ms con ~1 ms).
+    supabase.rpc("kh27_tong_quan", { f: tab === "tong-quan" ? f : { khung: "1" } }),
     layTab(),
     tab === "thiet-lap" || tab === "lich-su" ? supabase.rpc("kh27_lich_su", { p_co: tab === "lich-su" ? 300 : 100 }) : Promise.resolve({ data: null, error: null }),
     sp.khach || sp.sp ? supabase.rpc("kh27_goi_y", { p_khach: sp.khach ?? null, p_sp: sp.sp ?? null }) : Promise.resolve({ data: null, error: null }),

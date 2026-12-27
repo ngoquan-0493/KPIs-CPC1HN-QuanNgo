@@ -1017,4 +1017,7 @@ không), sau đó nhờ user xoá thư mục `_to_delete` khi xong việc. Các 
   (route động, đã loại khỏi matcher của `src/middleware.ts`, có 1 truy vấn nhẹ tới Supabase) mỗi 5 phút, 6h-21h. Log ghi "KHONG DAT" nếu bị chuyển hướng hoặc lỗi.
 - Mọi bộ lọc đổi query param trong cùng trang phải dùng `useDieuHuong()` / `LienKet` ở `src/components/dieu-huong.tsx`, không gọi `router.push` trực tiếp:
   hiện ngay "Đang tải…", ô chọn giữ giá trị vừa bấm, đổi liên tiếp nhiều bộ lọc không mất lựa chọn trước.
+- Mục tiêu quý: `_sale_quy` và `_get_muc_tieu_quy` viết lại (cùng quy tắc, nhanh hơn ~7 lần), đã thay trên Supabase. Bản cũ còn ở `_sale_quy_cu_20261227`,
+  `_get_muc_tieu_quy_cu_20261227`. `meta.cap_ss` chứa số cặp theo từng SS nên web chỉ gọi RPC 1 lần.
+- Kế hoạch 2027: tab khác Tổng quan gọi `kh27_tong_quan` với `{khung:"1"}` để bỏ phần tính tổng hợp.
 - Chẩn đoán đầy đủ và các việc chưa làm: project doc `claude/chan-doan-toc-do-web-27.12.md`.

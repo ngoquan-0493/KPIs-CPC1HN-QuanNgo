@@ -22,6 +22,8 @@ export type MetaQuy = {
   da_ket_thuc: boolean;
   tong_cap: number;
   cap_chua_lap: number;
+  /** So cap khach-san pham theo tung ma SS (tong, chua lap don). */
+  cap_ss?: Record<string, { tong: number; chua: number }>;
   them_thang?: number;
 };
 

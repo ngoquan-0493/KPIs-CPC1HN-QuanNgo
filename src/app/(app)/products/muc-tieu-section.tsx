@@ -54,22 +54,19 @@ export default async function MucTieuQuySection({
   const ssView = laAsm ? (sp.ss ? sp.ss : null) : maCuaToi;
 
   let data: MucTieuQuy | null = null;
-  let metaScoped: MucTieuQuy["meta"] | undefined;
   let loiTai: string | null = null;
   if (chonKy) {
-    const [full, scoped] = await Promise.all([
-      supabase.rpc("get_muc_tieu_quy", { p_nam: chonKy.nam, p_quy: chonKy.quy, p_ss: null }),
-      laAsm && ssView
-        ? supabase.rpc("get_muc_tieu_quy", { p_nam: chonKy.nam, p_quy: chonKy.quy, p_ss: ssView })
-        : Promise.resolve(null),
-    ]);
+    const full = await supabase.rpc("get_muc_tieu_quy", { p_nam: chonKy.nam, p_quy: chonKy.quy, p_ss: null });
     if (full.error) loiTai = full.error.message;
     data = (full.data ?? null) as MucTieuQuy | null;
-    metaScoped = scoped && !scoped.error ? ((scoped.data as MucTieuQuy | null)?.meta ?? undefined) : data?.meta;
   }
 
   const cfg = data?.cau_hinh ?? null;
   const meta = data?.meta;
+  // ASM chon 1 SS: lay so cap cua SS do tu cap_ss, khong goi lai RPC lan 2.
+  const capSs = laAsm && ssView ? Object.entries(meta?.cap_ss ?? {}).find(([ma]) => normCode(ma) === normCode(ssView))?.[1] : undefined;
+  const tongCap = laAsm && ssView ? (capSs?.tong ?? 0) : (meta?.tong_cap ?? 0);
+  const capChuaLap = laAsm && ssView ? (capSs?.chua ?? 0) : (meta?.cap_chua_lap ?? 0);
   const rows: DongSs[] = data?.rows ?? [];
 
   const ssNames: Record<string, string> = {};
@@ -178,7 +175,7 @@ export default async function MucTieuQuySection({
             />
             <StatCard
               label="Cặp khách–sản phẩm chưa lặp đơn"
-              value={`${metaScoped?.cap_chua_lap ?? 0} / ${metaScoped?.tong_cap ?? 0}`}
+              value={`${capChuaLap} / ${tongCap}`}
               icon={<IconUsers />}
               tone="info"
               hint={`Đã mua ${nhanTruoc}, chưa có đơn ${nhanKy}`}
