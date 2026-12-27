@@ -11,7 +11,6 @@ import {
   IconRoute,
   IconStamp,
   IconSummit,
-  IconTarget,
   IconUsers,
 } from "@/components/icons";
 
@@ -30,7 +29,6 @@ export const NHOM_MUC: { ten: string; muc: Muc[] }[] = [
     ten: "Kết quả",
     muc: [
       { href: "/sales", label: "Doanh số", icon: IconChartBar, mau: "#1d4ed8", sang: "#60a5fa" },
-      { href: "/kpi", label: "KPI", icon: IconTarget, mau: "#be185d", sang: "#f472b6" },
       { href: "/luong-thuong", label: "Lương - Thưởng", icon: IconCoins, mau: "#4d6b0f", sang: "#bef264" },
     ],
   },

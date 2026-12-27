@@ -94,7 +94,7 @@ export default function KeHoachNhanVien({ thang, nv, dsNv, ds, kpi, viTri }: { t
         </div>
         {hoi === "duyet" && (
           <div className="mt-4 rounded-xl bg-blue-50 p-3 text-sm text-blue-900">
-            <p>Duyệt {so(nv.giao)} dòng việc và ghi thành chỉ tiêu KPIs của {nv.ten}. Nhân viên sẽ thấy ở mục KPI.</p>
+            <p>Duyệt {so(nv.giao)} dòng việc và ghi thành chỉ tiêu KPIs của {nv.ten}. Từ đầu tháng, thực hiện và điểm xem ở phần Kết quả.</p>
             <div className="mt-2 flex gap-2">
               <button type="button" disabled={dang} onClick={() => lam(() => duyet(thang, nv.ma), (r) => `Đã duyệt ${r.so} dòng việc và ghi ${r.chi_tieu} chỉ tiêu KPIs.`)} className={`${NUT} bg-blue-700 text-white hover:bg-blue-800`}>
                 {dang ? "Đang ghi" : "Duyệt và ghi KPIs"}

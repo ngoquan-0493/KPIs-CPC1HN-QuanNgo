@@ -1032,3 +1032,11 @@ không), sau đó nhờ user xoá thư mục `_to_delete` khi xong việc. Các 
 - Thêm trang mới: thêm 1 dòng trong `src/lib/muc.ts` và 1 tranh trong `src/components/tranh-muc.tsx` (thiếu tranh thì hiện tranh Doanh số).
 - Dùng `PageHeader`, `SectionHeading` (có `icon`), `StatCard`, `EmptyState` từ `src/components/ui.tsx`, không tự vẽ đầu trang riêng.
 - Màu xanh dương của nút bấm và màu trạng thái (đỏ, vàng, xanh lá) giữ nguyên nghĩa, không đổi theo mục.
+
+## 21. Gộp mục KPI vào Kế hoạch tháng (27/12/2026)
+
+- Menu chỉ còn "Kế hoạch tháng", có 2 phần: Kế hoạch (giao, sửa, duyệt) và Kết quả (`?muc=ket-qua`, thực hiện và điểm). `/kpi` tự chuyển sang phần Kết quả.
+- Phần Kết quả: `ke-hoach-thang/ket-qua.tsx`, công thức điểm ở `src/lib/ket-qua-kpi.ts` (chuyển nguyên từ `kpi/page.tsx`, vẫn phải khớp luồng n8n 09b). Đọc "Chi tieu KPIs" theo trang 1.000 dòng.
+- Điểm nhóm SS = tổng điểm nhân viên đang trong nhóm; KPI riêng của SS không cộng.
+- Bỏ màn nhập tay, màn Phê duyệt và khối "Khách hàng cần tập trung". Mã cũ (`kpi/build-actions.ts`, `components/kpi-*.tsx`) còn trong repo nhưng không trang nào dùng. Chỉ ASM duyệt, qua `dv_duyet`.
+- Bảng "Chi tieu KPIs", hàm Postgres, luồng n8n và trang Lương - Thưởng không đổi.
