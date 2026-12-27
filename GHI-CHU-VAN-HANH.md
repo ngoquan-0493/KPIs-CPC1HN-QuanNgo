@@ -1020,4 +1020,8 @@ không), sau đó nhờ user xoá thư mục `_to_delete` khi xong việc. Các 
 - Mục tiêu quý: `_sale_quy` và `_get_muc_tieu_quy` viết lại (cùng quy tắc, nhanh hơn ~7 lần), đã thay trên Supabase. Bản cũ còn ở `_sale_quy_cu_20261227`,
   `_get_muc_tieu_quy_cu_20261227`. `meta.cap_ss` chứa số cặp theo từng SS nên web chỉ gọi RPC 1 lần.
 - Kế hoạch 2027: tab khác Tổng quan gọi `kh27_tong_quan` với `{khung:"1"}` để bỏ phần tính tổng hợp.
+- Kế hoạch 2027 chỉ dành cho ASM và SS: ẩn khỏi menu và chặn khi NVKD mở bằng đường link (chặn ở web, quyền trong Postgres không đổi).
+- KPI, chống ghi đè: mọi thao tác sửa/xóa/duyệt/từ chối trong `kpi/build-actions.ts` nhận cả dòng người dùng đang thấy (`DongDaXem`) và chỉ ghi khi dòng
+  trong Supabase vẫn đúng như vậy. So theo nội dung kế hoạch, không so `updated_at` (luồng chấm điểm n8n cập nhật cột này hằng ngày).
+  Các hàm trả về `{ error, xungDot }` thay vì throw, vì Next.js production che nội dung lỗi bị throw.
 - Chẩn đoán đầy đủ và các việc chưa làm: project doc `claude/chan-doan-toc-do-web-27.12.md`.

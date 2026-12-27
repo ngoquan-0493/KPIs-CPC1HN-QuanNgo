@@ -14,6 +14,7 @@ import {
   layDanhSachKpiTheoThang,
   layTenKhachTheoMa,
   type ChiTieuKpiRow,
+  type KetQuaKpi,
   type KetQuaTimKhach,
 } from "@/app/(app)/kpi/build-actions";
 import {
@@ -26,6 +27,7 @@ import { ghepTenMa } from "@/lib/display";
 import { Card, Badge, EmptyState, SectionHeading } from "@/components/ui";
 import { IconPlus } from "@/components/icons";
 import KpiAutocomplete from "@/components/kpi-autocomplete";
+import CanhBaoXungDot from "@/components/canh-bao-xung-dot";
 
 const inputClass =
   "rounded-lg border border-slate-200 p-2 text-xs outline-none transition-colors focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15";
@@ -332,7 +334,11 @@ export default function KpiXayDung({
 
   const [form, setForm] = useState<FormState>(FORM_RONG);
   const [editingId, setEditingId] = useState<string | null>(null);
+  // Noi dung dong luc bam "Sua": can cu de biet dong co bi nguoi khac doi trong luc dang sua hay khong.
+  const [rowDangSua, setRowDangSua] = useState<ChiTieuKpiRow | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  // Canh bao dong vua bi nguoi khac sua/xoa: giu lai sau khi tai lai danh sach.
+  const [canhBao, setCanhBao] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const thangOptions = useMemo(
@@ -394,11 +400,28 @@ export default function KpiXayDung({
 
   const soDongNhap = rows.filter((r) => r.trang_thai_duyet === "nhap").length;
 
+  // true = da luu. Loi thuong thi hien canh form; xung dot thi dong form, tai lai danh sach va hien canh bao.
+  async function xuLy(kq: KetQuaKpi): Promise<boolean> {
+    if (!kq.error) {
+      setCanhBao(null);
+      return true;
+    }
+    if (kq.xungDot) {
+      setEditingId(null);
+      setForm(FORM_RONG);
+      setCanhBao(kq.error);
+      await taiLai(nvDangChon, thang);
+    } else {
+      setErrorMsg(kq.error);
+    }
+    return false;
+  }
+
   function handleThemMoi() {
     setErrorMsg(null);
     startTransition(async () => {
       try {
-        await taoDongKpiNhap(formToInput(nvDangChon, thang, form));
+        if (!(await xuLy(await taoDongKpiNhap(formToInput(nvDangChon, thang, form))))) return;
         setForm(FORM_RONG);
         await taiLai(nvDangChon, thang);
       } catch (e) {
@@ -407,11 +430,11 @@ export default function KpiXayDung({
     });
   }
 
-  function handleLuuSua(id: string) {
+  function handleLuuSua(row: ChiTieuKpiRow) {
     setErrorMsg(null);
     startTransition(async () => {
       try {
-        await capNhatDongKpiNhap(id, formToInput(nvDangChon, thang, form));
+        if (!(await xuLy(await capNhatDongKpiNhap(row, formToInput(nvDangChon, thang, form))))) return;
         setEditingId(null);
         setForm(FORM_RONG);
         await taiLai(nvDangChon, thang);
@@ -421,11 +444,11 @@ export default function KpiXayDung({
     });
   }
 
-  function handleXoa(id: string) {
+  function handleXoa(row: ChiTieuKpiRow) {
     setErrorMsg(null);
     startTransition(async () => {
       try {
-        await xoaDongKpiNhap(id);
+        if (!(await xuLy(await xoaDongKpiNhap(row)))) return;
         await taiLai(nvDangChon, thang);
       } catch (e) {
         setErrorMsg(e instanceof Error ? e.message : "Có lỗi xảy ra.");
@@ -433,11 +456,11 @@ export default function KpiXayDung({
     });
   }
 
-  function handleGuiDuyet(id: string) {
+  function handleGuiDuyet(row: ChiTieuKpiRow) {
     setErrorMsg(null);
     startTransition(async () => {
       try {
-        await guiDuyet(id);
+        if (!(await xuLy(await guiDuyet(row)))) return;
         await taiLai(nvDangChon, thang);
       } catch (e) {
         setErrorMsg(e instanceof Error ? e.message : "Có lỗi xảy ra.");
@@ -449,7 +472,7 @@ export default function KpiXayDung({
     setErrorMsg(null);
     startTransition(async () => {
       try {
-        await guiDuyetTatCa(nvDangChon, thang);
+        if (!(await xuLy(await guiDuyetTatCa(nvDangChon, thang)))) return;
         await taiLai(nvDangChon, thang);
       } catch (e) {
         setErrorMsg(e instanceof Error ? e.message : "Có lỗi xảy ra.");
@@ -463,7 +486,7 @@ export default function KpiXayDung({
     if (!Number.isFinite(n) || n <= 0) return;
     startTransition(async () => {
       try {
-        await datNguongNhom(nvDangChon, chiTieu, thang, n);
+        if (!(await xuLy(await datNguongNhom(nvDangChon, chiTieu, thang, n)))) return;
         await taiLai(nvDangChon, thang);
       } catch (e) {
         setErrorMsg(e instanceof Error ? e.message : "Có lỗi xảy ra.");
@@ -477,7 +500,7 @@ export default function KpiXayDung({
     if (!Number.isFinite(n) || n < 0) return;
     startTransition(async () => {
       try {
-        await datDiemKeHoachNhom(nvDangChon, chiTieu, thang, n);
+        if (!(await xuLy(await datDiemKeHoachNhom(nvDangChon, chiTieu, thang, n)))) return;
         await taiLai(nvDangChon, thang);
       } catch (e) {
         setErrorMsg(e instanceof Error ? e.message : "Có lỗi xảy ra.");
@@ -547,6 +570,7 @@ export default function KpiXayDung({
         </div>
       </Card>
 
+      {canhBao && <CanhBaoXungDot noiDung={canhBao} onDong={() => setCanhBao(null)} />}
       {loading && <p className="text-sm text-slate-400">Đang tải…</p>}
 
       {!loading && rows.length === 0 && (
@@ -574,9 +598,10 @@ export default function KpiXayDung({
                       <input
                         type="number"
                         min={0}
+                        key={`nguong-${nguongHienTai ?? ""}`}
                         defaultValue={nguongHienTai ?? ""}
                         disabled={isPending}
-                        onBlur={(e) => e.target.value && handleDatNguong(chiTieu, e.target.value)}
+                        onBlur={(e) => e.target.value && e.target.value !== e.target.defaultValue && handleDatNguong(chiTieu, e.target.value)}
                         className={`w-16 ${inputClass}`}
                         title={`Số dòng tối thiểu trong nhóm "${chiTieu}" cần đạt để được 100% điểm cả nhóm`}
                       />
@@ -587,9 +612,10 @@ export default function KpiXayDung({
                       <input
                         type="number"
                         min={0}
+                        key={`diem-${diemKeHoachNhomHienTai ?? ""}`}
                         defaultValue={diemKeHoachNhomHienTai ?? ""}
                         disabled={isPending}
-                        onBlur={(e) => e.target.value && handleDatDiemKeHoachNhom(chiTieu, e.target.value)}
+                        onBlur={(e) => e.target.value && e.target.value !== e.target.defaultValue && handleDatDiemKeHoachNhom(chiTieu, e.target.value)}
                         className={`w-20 ${inputClass}`}
                         title={`Tổng điểm KPI kế hoạch cho cả nhóm "${chiTieu}" tháng này`}
                       />
@@ -621,7 +647,7 @@ export default function KpiXayDung({
                               <div className="mt-2 flex gap-2">
                                 <button
                                   disabled={isPending}
-                                  onClick={() => handleLuuSua(row.id)}
+                                  onClick={() => handleLuuSua(rowDangSua ?? row)}
                                   className="rounded-lg bg-blue-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-800 disabled:opacity-50"
                                 >
                                   Lưu
@@ -659,6 +685,7 @@ export default function KpiXayDung({
                                       disabled={isPending}
                                       onClick={() => {
                                         setEditingId(row.id);
+                                        setRowDangSua(row);
                                         setForm(rowToForm(row, row.ma_khach ? tenKhachMap[row.ma_khach] ?? null : null));
                                         setErrorMsg(null);
                                       }}
@@ -668,14 +695,14 @@ export default function KpiXayDung({
                                     </button>
                                     <button
                                       disabled={isPending}
-                                      onClick={() => handleGuiDuyet(row.id)}
+                                      onClick={() => handleGuiDuyet(row)}
                                       className="text-emerald-700 hover:underline"
                                     >
                                       Gửi duyệt
                                     </button>
                                     <button
                                       disabled={isPending}
-                                      onClick={() => handleXoa(row.id)}
+                                      onClick={() => handleXoa(row)}
                                       className="text-red-600 hover:underline"
                                     >
                                       Xóa

@@ -152,6 +152,15 @@ export default async function KeHoach2027Page({ searchParams }: { searchParams: 
   if (!employee) return null;
   const viTri = employee["Vị trí"];
   const laAsm = viTri === "ASM";
+  if (!laAsm && viTri !== "SS")
+    return (
+      <div className="mx-auto max-w-[1600px] p-6 lg:p-8">
+        <PageHeader title="Kế hoạch 2027" description="Trang dành cho ASM và SS" />
+        <Card>
+          <EmptyState>Trang này chỉ dành cho ASM và SS. Việc cần làm của anh/chị nằm ở mục Kế hoạch tháng.</EmptyState>
+        </Card>
+      </div>
+    );
   const tabs = TABS.filter((t) => (t.key !== "thiet-lap" || laAsm) && (t.key !== "lich-su" || laAsm || viTri === "SS"));
   const tab = tabs.find((t) => t.key === sp.tab)?.key ?? "tong-quan";
   const url = taoUrl(sp);

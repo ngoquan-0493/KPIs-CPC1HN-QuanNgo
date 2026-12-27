@@ -34,7 +34,9 @@ export default function NavLinks({
   const pathname = usePathname();
   // NVKD chi xem du lieu ca nhan (RLS da gioi han) - trang "Doi nhom" hien
   // ca cay to chuc nen khong phu hop, an di cho gon.
-  const items = viTri === "NVKD" ? NAV.filter((item) => item.href !== "/team") : NAV;
+  // "Ke hoach 2027" chi danh cho ASM va SS (trang cung tu chan khi mo bang duong link).
+  const laQuanLy = viTri === "ASM" || viTri === "SS";
+  const items = NAV.filter((item) => (item.href !== "/team" || viTri !== "NVKD") && (item.href !== "/ke-hoach-2027" || laQuanLy));
 
   // Thanh dieu huong duoi cung cho dien thoai (thay the sidebar bi an o
   // (app)/layout.tsx khi man hinh nho hon lg). Dung grid chia deu theo so

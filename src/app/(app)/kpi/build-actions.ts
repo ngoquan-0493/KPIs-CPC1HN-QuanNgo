@@ -11,6 +11,85 @@ function normCode(code: string | null | undefined) {
   return (code ?? "").replace(/\D/g, "").replace(/^0+/, "") || code || "";
 }
 
+// Next.js production che noi dung cua moi loi bi throw tu Server Action, nen cac thao tac ghi TRA VE { error } de nguoi
+// dung doc duoc. xungDot = true: dong da bi nguoi khac sua/xoa/doi trang thai sau khi man hinh nay tai, khong ghi gi ca.
+export type KetQuaKpi = { error?: string; xungDot?: boolean };
+
+class XungDotError extends Error {}
+
+async function traKetQua(viec: () => Promise<void>): Promise<KetQuaKpi> {
+  try {
+    await viec();
+    return {};
+  } catch (e) {
+    if (e instanceof XungDotError) return { error: e.message, xungDot: true };
+    console.error("KPI action that bai:", e);
+    return { error: e instanceof Error ? e.message : "Có lỗi không xác định, vui lòng thử lại." };
+  }
+}
+
+function lamMoiTrangKpi() {
+  try {
+    revalidatePath("/kpi");
+  } catch (e) {
+    console.error("revalidatePath('/kpi') that bai (du lieu van da luu):", e);
+  }
+}
+
+// Noi dung ke hoach + trang thai cua dong ma nguoi dung dang nhin thay. So theo NOI DUNG, khong so updated_at, vi luong
+// n8n cham diem cung cap nhat updated_at moi ngay va se gay bao nham.
+const COT_DA_XEM = [
+  "ma_nhan_vien",
+  "chi_tieu",
+  "chi_tiet_ke_hoach_san_pham",
+  "ma_khach",
+  "so_luong_khach_hang_ke_hoach",
+  "san_luong_ke_hoach_toi_thieu",
+  "so_luong_toi_thieu_can_dat",
+  "diem_kpis_ke_hoach",
+  "trang_thai_duyet",
+  "ghi_chu",
+] as const;
+export type DongDaXem = Pick<ChiTieuKpiRow, "id" | (typeof COT_DA_XEM)[number]>;
+
+type BoLocDong = { eq(cot: string, v: string | number): unknown; is(cot: string, v: null): unknown };
+
+// Them dieu kien "dong van dung nhu luc da xem" vao cau UPDATE/DELETE: Postgres kiem tra ngay luc ghi, khong co khe ho.
+function chiKhiChuaDoi<Q>(query: Q, daXem: DongDaXem): Q {
+  let q = query as unknown as BoLocDong;
+  q = q.eq("id", daXem.id) as BoLocDong;
+  for (const cot of COT_DA_XEM) {
+    const v = daXem[cot];
+    q = (v === null || v === undefined ? q.is(cot, null) : q.eq(cot, v)) as BoLocDong;
+  }
+  return q as unknown as Q;
+}
+
+async function baoXungDot(supabase: Awaited<ReturnType<typeof createClient>>, id: string): Promise<never> {
+  const { data } = await supabase.from("Chi tieu KPIs").select("id").eq("id", id).maybeSingle();
+  throw new XungDotError(
+    data
+      ? "Dòng này vừa được người khác sửa hoặc đổi trạng thái nên chưa lưu thao tác của anh/chị. Danh sách đã được tải lại, vui lòng kiểm tra rồi làm lại."
+      : "Dòng này vừa bị người khác xóa nên chưa lưu thao tác của anh/chị. Danh sách đã được tải lại.",
+  );
+}
+
+async function capNhatNeuChuaDoi(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  daXem: DongDaXem,
+  giaTri: Record<string, unknown>,
+) {
+  const { data, error } = await chiKhiChuaDoi(supabase.from("Chi tieu KPIs").update(giaTri), daXem).select("id");
+  if (error) throw new Error(error.message);
+  if (!data?.length) await baoXungDot(supabase, daXem.id);
+}
+
+async function xoaNeuChuaDoi(supabase: Awaited<ReturnType<typeof createClient>>, daXem: DongDaXem) {
+  const { data, error } = await chiKhiChuaDoi(supabase.from("Chi tieu KPIs").delete(), daXem).select("id");
+  if (error) throw new Error(error.message);
+  if (!data?.length) await baoXungDot(supabase, daXem.id);
+}
+
 // Chan quyen thao tac quan ly (duyet/tu choi/sua dong da duyet) o TANG
 // SERVER, khong dua hoan toan vao RLS - cung pattern voi ai-review/actions.ts.
 async function assertQuanLy(): Promise<void> {
@@ -210,136 +289,135 @@ async function apDungGiaTriNhom(
 }
 
 // Tao 1 dong KPI moi o trang thai "nhap" cho NV muc tieu + thang dang chon.
-export async function taoDongKpiNhap(input: KpiDraftInput) {
-  const { target, maChinhMinh } = await xacDinhNvMucTieu(input.maNhanVien);
-  const row = chuanHoaDauVao({ ...input, maNhanVien: target });
-  const supabase = await createClient();
+export async function taoDongKpiNhap(input: KpiDraftInput): Promise<KetQuaKpi> {
+  return traKetQua(async () => {
+    const { target, maChinhMinh } = await xacDinhNvMucTieu(input.maNhanVien);
+    const row = chuanHoaDauVao({ ...input, maNhanVien: target });
+    const supabase = await createClient();
 
-  const { error } = await supabase.from("Chi tieu KPIs").insert({
-    ...row,
-    trang_thai_duyet: "nhap",
-    nguoi_tao: maChinhMinh,
-  });
-  if (error) throw new Error(error.message);
+    const { error } = await supabase.from("Chi tieu KPIs").insert({
+      ...row,
+      trang_thai_duyet: "nhap",
+      nguoi_tao: maChinhMinh,
+    });
+    if (error) throw new Error(error.message);
 
-  // Voi "Duy trì SPTT"/"Duy trì": diem_kpis_ke_hoach LA GIA TRI TONG CHO CA
-  // NHOM (khong phai rieng dong nay) - luon dong bo ngay sau khi them dong,
-  // cung voi nguong hoan thanh nhom neu co nhap.
-  // Tu day tro di, dong da duoc luu THANH CONG vao Supabase. Moi buoc phia
-  // sau (dong bo gia tri nhom, revalidatePath) chi la "best effort" - KHONG
-  // duoc de loi o day lam that bai ca action va khien UI hien loi chung
-  // chung "Server Components render" trong khi dong chinh da luu dung (bug
-  // xac nhan 24/9/2026: NVKD them dong "Mo moi SPTT" bi bao loi nay dù dong
-  // van luu thanh cong; khong tai hien duoc khi thao tac bang tai khoan
-  // SS/ASM - nghi ngo lien quan revalidatePath() ep render lai TOAN BO trang
-  // /kpi ngay trong action, rieng voi phien NVKD - nhung KpiXayDung da tu
-  // goi lai layDanhSachKpiTheoThang() qua taiLai() sau khi action tra ve nen
-  // khong can revalidatePath o day de cap nhat UI). Neu that bai, chi log,
-  // khong throw.
-  try {
-    const cauHinh = layCauHinhChiTieu(input.chiTieu);
-    if (cauHinh?.canNguongNhom) {
-      await apDungGiaTriNhom(
-        supabase,
-        target,
-        input.chiTieu,
-        input.thangDanhGia,
-        { nguong: input.nguongNhom, diemKeHoach: input.diemKpisKeHoach },
-        true, // NVKD (khong phai SS/ASM) - bo qua dong da "da_duyet" trong nhom
-      );
+    // Voi "Duy trì SPTT"/"Duy trì": diem_kpis_ke_hoach LA GIA TRI TONG CHO CA
+    // NHOM (khong phai rieng dong nay) - luon dong bo ngay sau khi them dong,
+    // cung voi nguong hoan thanh nhom neu co nhap.
+    // Tu day tro di, dong da duoc luu THANH CONG vao Supabase. Moi buoc phia
+    // sau (dong bo gia tri nhom, revalidatePath) chi la "best effort" - KHONG
+    // duoc de loi o day lam that bai ca action va khien UI hien loi chung
+    // chung "Server Components render" trong khi dong chinh da luu dung (bug
+    // xac nhan 24/9/2026: NVKD them dong "Mo moi SPTT" bi bao loi nay dù dong
+    // van luu thanh cong; khong tai hien duoc khi thao tac bang tai khoan
+    // SS/ASM - nghi ngo lien quan revalidatePath() ep render lai TOAN BO trang
+    // /kpi ngay trong action, rieng voi phien NVKD - nhung KpiXayDung da tu
+    // goi lai layDanhSachKpiTheoThang() qua taiLai() sau khi action tra ve nen
+    // khong can revalidatePath o day de cap nhat UI). Neu that bai, chi log,
+    // khong throw.
+    try {
+      const cauHinh = layCauHinhChiTieu(input.chiTieu);
+      if (cauHinh?.canNguongNhom) {
+        await apDungGiaTriNhom(
+          supabase,
+          target,
+          input.chiTieu,
+          input.thangDanhGia,
+          { nguong: input.nguongNhom, diemKeHoach: input.diemKpisKeHoach },
+          true, // NVKD (khong phai SS/ASM) - bo qua dong da "da_duyet" trong nhom
+        );
+      }
+    } catch (e) {
+      console.error("taoDongKpiNhap: dong bo gia tri nhom that bai (dong chinh van da luu):", e);
     }
-  } catch (e) {
-    console.error("taoDongKpiNhap: dong bo gia tri nhom that bai (dong chinh van da luu):", e);
-  }
 
-  try {
-    revalidatePath("/kpi");
-  } catch (e) {
-    console.error("taoDongKpiNhap: revalidatePath('/kpi') that bai (dong chinh van da luu):", e);
-  }
+    try {
+      revalidatePath("/kpi");
+    } catch (e) {
+      console.error("taoDongKpiNhap: revalidatePath('/kpi') that bai (dong chinh van da luu):", e);
+    }
+  });
 }
 
 // Sua 1 dong dang "nhap"/"tu_choi" cua chinh minh (hoac cua NV duoi quyen
 // neu la SS/ASM). Dong da "cho_duyet"/"da_duyet" bi trigger chan sua neu
 // nguoi goi khong phai SS/ASM - xem chi_tieu_kpis_before_update() migration.
-export async function capNhatDongKpiNhap(id: string, input: KpiDraftInput) {
-  const { target } = await xacDinhNvMucTieu(input.maNhanVien);
-  const row = chuanHoaDauVao({ ...input, maNhanVien: target });
-  const supabase = await createClient();
+export async function capNhatDongKpiNhap(daXem: DongDaXem, input: KpiDraftInput): Promise<KetQuaKpi> {
+  return traKetQua(async () => {
+    const { target } = await xacDinhNvMucTieu(input.maNhanVien);
+    const row = chuanHoaDauVao({ ...input, maNhanVien: target });
+    const supabase = await createClient();
 
-  const { error } = await supabase.from("Chi tieu KPIs").update(row).eq("id", id);
-  if (error) throw new Error(error.message);
+    await capNhatNeuChuaDoi(supabase, daXem, row);
 
-  // Xem ghi chu chi tiet o taoDongKpiNhap() ben tren - cung ly do, cung cach
-  // xu ly: dong chinh da UPDATE thanh cong roi, khong de buoc dong bo
-  // nhom/revalidate phia sau lam that bai ca action.
-  try {
-    const cauHinh = layCauHinhChiTieu(input.chiTieu);
-    if (cauHinh?.canNguongNhom) {
-      await apDungGiaTriNhom(
-        supabase,
-        target,
-        input.chiTieu,
-        input.thangDanhGia,
-        { nguong: input.nguongNhom, diemKeHoach: input.diemKpisKeHoach },
-        true, // NVKD (khong phai SS/ASM) - bo qua dong da "da_duyet" trong nhom
-      );
+    // Xem ghi chu chi tiet o taoDongKpiNhap() ben tren - cung ly do, cung cach
+    // xu ly: dong chinh da UPDATE thanh cong roi, khong de buoc dong bo
+    // nhom/revalidate phia sau lam that bai ca action.
+    try {
+      const cauHinh = layCauHinhChiTieu(input.chiTieu);
+      if (cauHinh?.canNguongNhom) {
+        await apDungGiaTriNhom(
+          supabase,
+          target,
+          input.chiTieu,
+          input.thangDanhGia,
+          { nguong: input.nguongNhom, diemKeHoach: input.diemKpisKeHoach },
+          true, // NVKD (khong phai SS/ASM) - bo qua dong da "da_duyet" trong nhom
+        );
+      }
+    } catch (e) {
+      console.error("capNhatDongKpiNhap: dong bo gia tri nhom that bai (dong chinh van da luu):", e);
     }
-  } catch (e) {
-    console.error("capNhatDongKpiNhap: dong bo gia tri nhom that bai (dong chinh van da luu):", e);
-  }
 
-  try {
-    revalidatePath("/kpi");
-  } catch (e) {
-    console.error("capNhatDongKpiNhap: revalidatePath('/kpi') that bai (dong chinh van da luu):", e);
-  }
+    try {
+      revalidatePath("/kpi");
+    } catch (e) {
+      console.error("capNhatDongKpiNhap: revalidatePath('/kpi') that bai (dong chinh van da luu):", e);
+    }
+  });
 }
 
 // Xoa 1 dong con "nhap" (RLS "scoped delete draft" chi cho xoa dong nhap).
-export async function xoaDongKpiNhap(id: string) {
-  const supabase = await createClient();
-  const { error } = await supabase
-    .from("Chi tieu KPIs")
-    .delete()
-    .eq("id", id)
-    .eq("trang_thai_duyet", "nhap");
-  if (error) throw new Error(error.message);
+export async function xoaDongKpiNhap(daXem: DongDaXem): Promise<KetQuaKpi> {
+  return traKetQua(async () => {
+    const supabase = await createClient();
+    await xoaNeuChuaDoi(supabase, daXem);
 
-  revalidatePath("/kpi");
+    lamMoiTrangKpi();
+  });
 }
 
 // Gui 1 dong (nhap/tu_choi) len "cho_duyet" - trigger tu dong ghi
 // ngay_gui_duyet.
-export async function guiDuyet(id: string) {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("Chi tieu KPIs")
-    .update({ trang_thai_duyet: "cho_duyet" })
-    .eq("id", id)
-    .in("trang_thai_duyet", ["nhap", "tu_choi"])
-    .select("id")
-    .maybeSingle();
-  if (error) throw new Error(error.message);
-  if (!data) throw new Error("Không tìm thấy dòng này ở trạng thái có thể gửi duyệt.");
+export async function guiDuyet(daXem: DongDaXem): Promise<KetQuaKpi> {
+  return traKetQua(async () => {
+    const supabase = await createClient();
+    if (daXem.trang_thai_duyet !== "nhap" && daXem.trang_thai_duyet !== "tu_choi") {
+      throw new Error("Dòng này không ở trạng thái có thể gửi duyệt.");
+    }
+    await capNhatNeuChuaDoi(supabase, daXem, { trang_thai_duyet: "cho_duyet" });
 
-  revalidatePath("/kpi");
+    lamMoiTrangKpi();
+  });
 }
 
 // Gui hang loat tat ca dong "nhap" cua 1 NV trong 1 thang - dung cho nut
 // "Gui duyet tat ca" o trang xay dung.
-export async function guiDuyetTatCa(maNhanVien: string, thangDanhGia: string) {
-  const { target } = await xacDinhNvMucTieu(maNhanVien);
-  const supabase = await createClient();
-  const { error } = await supabase
-    .from("Chi tieu KPIs")
-    .update({ trang_thai_duyet: "cho_duyet" })
-    .eq("ma_nhan_vien", target)
-    .eq("thang_danh_gia", thangDanhGia)
-    .in("trang_thai_duyet", ["nhap", "tu_choi"]);
-  if (error) throw new Error(error.message);
+export async function guiDuyetTatCa(maNhanVien: string, thangDanhGia: string): Promise<KetQuaKpi> {
+  return traKetQua(async () => {
+    const { target } = await xacDinhNvMucTieu(maNhanVien);
+    const supabase = await createClient();
+    const { error } = await supabase
+      .from("Chi tieu KPIs")
+      .update({ trang_thai_duyet: "cho_duyet" })
+      .eq("ma_nhan_vien", target)
+      .eq("thang_danh_gia", thangDanhGia)
+      .in("trang_thai_duyet", ["nhap", "tu_choi"]);
+    if (error) throw new Error(error.message);
 
-  revalidatePath("/kpi");
+    lamMoiTrangKpi();
+  });
 }
 
 // Ap dung 1 nguong hoan thanh nhom (so_luong_toi_thieu_can_dat) cho TAT CA
@@ -351,19 +429,21 @@ export async function datNguongNhom(
   chiTieu: string,
   thangDanhGia: string,
   nguong: number,
-) {
-  const { target } = await xacDinhNvMucTieu(maNhanVien);
-  if (!Number.isFinite(nguong) || nguong <= 0) {
-    throw new Error("Ngưỡng hoàn thành nhóm phải là số lớn hơn 0.");
-  }
-  const supabase = await createClient();
-  await apDungGiaTriNhom(supabase, target, chiTieu, thangDanhGia, { nguong }, true);
+): Promise<KetQuaKpi> {
+  return traKetQua(async () => {
+    const { target } = await xacDinhNvMucTieu(maNhanVien);
+    if (!Number.isFinite(nguong) || nguong <= 0) {
+      throw new Error("Ngưỡng hoàn thành nhóm phải là số lớn hơn 0.");
+    }
+    const supabase = await createClient();
+    await apDungGiaTriNhom(supabase, target, chiTieu, thangDanhGia, { nguong }, true);
 
-  try {
-    revalidatePath("/kpi");
-  } catch (e) {
-    console.error("datNguongNhom: revalidatePath('/kpi') that bai (gia tri nhom van da luu):", e);
-  }
+    try {
+      revalidatePath("/kpi");
+    } catch (e) {
+      console.error("datNguongNhom: revalidatePath('/kpi') that bai (gia tri nhom van da luu):", e);
+    }
+  });
 }
 
 // SS/ASM dat nguong nhom truc tiep tu man hinh phe duyet (khong bi rang buoc
@@ -374,15 +454,17 @@ export async function datNguongNhomChoDuyet(
   chiTieu: string,
   thangDanhGia: string,
   nguong: number,
-) {
-  await assertQuanLy();
-  if (!Number.isFinite(nguong) || nguong <= 0) {
-    throw new Error("Ngưỡng hoàn thành nhóm phải là số lớn hơn 0.");
-  }
-  const supabase = await createClient();
-  await apDungGiaTriNhom(supabase, maNhanVien, chiTieu, thangDanhGia, { nguong });
+): Promise<KetQuaKpi> {
+  return traKetQua(async () => {
+    await assertQuanLy();
+    if (!Number.isFinite(nguong) || nguong <= 0) {
+      throw new Error("Ngưỡng hoàn thành nhóm phải là số lớn hơn 0.");
+    }
+    const supabase = await createClient();
+    await apDungGiaTriNhom(supabase, maNhanVien, chiTieu, thangDanhGia, { nguong });
 
-  revalidatePath("/kpi");
+    lamMoiTrangKpi();
+  });
 }
 
 // Dat diem KPI ke hoach TONG cho ca nhom "Duy trì SPTT"/"Duy trì" - dung khi
@@ -393,19 +475,21 @@ export async function datDiemKeHoachNhom(
   chiTieu: string,
   thangDanhGia: string,
   diemKeHoach: number,
-) {
-  const { target } = await xacDinhNvMucTieu(maNhanVien);
-  if (!Number.isFinite(diemKeHoach) || diemKeHoach < 0) {
-    throw new Error("Điểm KPI kế hoạch phải là số không âm.");
-  }
-  const supabase = await createClient();
-  await apDungGiaTriNhom(supabase, target, chiTieu, thangDanhGia, { diemKeHoach }, true);
+): Promise<KetQuaKpi> {
+  return traKetQua(async () => {
+    const { target } = await xacDinhNvMucTieu(maNhanVien);
+    if (!Number.isFinite(diemKeHoach) || diemKeHoach < 0) {
+      throw new Error("Điểm KPI kế hoạch phải là số không âm.");
+    }
+    const supabase = await createClient();
+    await apDungGiaTriNhom(supabase, target, chiTieu, thangDanhGia, { diemKeHoach }, true);
 
-  try {
-    revalidatePath("/kpi");
-  } catch (e) {
-    console.error("datDiemKeHoachNhom: revalidatePath('/kpi') that bai (gia tri nhom van da luu):", e);
-  }
+    try {
+      revalidatePath("/kpi");
+    } catch (e) {
+      console.error("datDiemKeHoachNhom: revalidatePath('/kpi') that bai (gia tri nhom van da luu):", e);
+    }
+  });
 }
 
 export async function datDiemKeHoachNhomChoDuyet(
@@ -413,58 +497,75 @@ export async function datDiemKeHoachNhomChoDuyet(
   chiTieu: string,
   thangDanhGia: string,
   diemKeHoach: number,
-) {
-  await assertQuanLy();
-  if (!Number.isFinite(diemKeHoach) || diemKeHoach < 0) {
-    throw new Error("Điểm KPI kế hoạch phải là số không âm.");
-  }
-  const supabase = await createClient();
-  await apDungGiaTriNhom(supabase, maNhanVien, chiTieu, thangDanhGia, { diemKeHoach });
+): Promise<KetQuaKpi> {
+  return traKetQua(async () => {
+    await assertQuanLy();
+    if (!Number.isFinite(diemKeHoach) || diemKeHoach < 0) {
+      throw new Error("Điểm KPI kế hoạch phải là số không âm.");
+    }
+    const supabase = await createClient();
+    await apDungGiaTriNhom(supabase, maNhanVien, chiTieu, thangDanhGia, { diemKeHoach });
 
-  revalidatePath("/kpi");
+    lamMoiTrangKpi();
+  });
 }
 
 // ==================== Phe duyet (SS/ASM) ====================
 
-export async function duyetDongKpi(id: string) {
-  await assertQuanLy();
-  const supabase = await createClient();
-  const { error } = await supabase
-    .from("Chi tieu KPIs")
-    .update({ trang_thai_duyet: "da_duyet", ghi_chu_duyet: null })
-    .eq("id", id);
-  if (error) throw new Error(error.message);
+export async function duyetDongKpi(daXem: DongDaXem): Promise<KetQuaKpi> {
+  return traKetQua(async () => {
+    await assertQuanLy();
+    const supabase = await createClient();
+    if (daXem.trang_thai_duyet !== "cho_duyet") throw new Error("Dòng này không ở trạng thái chờ duyệt.");
+    await capNhatNeuChuaDoi(supabase, daXem, { trang_thai_duyet: "da_duyet", ghi_chu_duyet: null });
 
-  revalidatePath("/kpi");
+    lamMoiTrangKpi();
+  });
 }
 
-export async function duyetHangLoatChoNv(maNhanVien: string, thangDanhGia: string) {
-  await assertQuanLy();
-  const supabase = await createClient();
-  const { error } = await supabase
-    .from("Chi tieu KPIs")
-    .update({ trang_thai_duyet: "da_duyet", ghi_chu_duyet: null })
-    .eq("ma_nhan_vien", maNhanVien)
-    .eq("thang_danh_gia", thangDanhGia)
-    .eq("trang_thai_duyet", "cho_duyet");
-  if (error) throw new Error(error.message);
+export async function duyetHangLoatChoNv(maNhanVien: string, thangDanhGia: string, daXem: DongDaXem[]): Promise<KetQuaKpi> {
+  return traKetQua(async () => {
+    await assertQuanLy();
+    const supabase = await createClient();
+    // Chi duyet khi danh sach cho duyet van dung nhu nguoi duyet dang thay; lech 1 dong thi khong duyet dong nao.
+    const { data: hienTai, error: loiDoc } = await supabase
+      .from("Chi tieu KPIs")
+      .select(KPI_COLUMNS)
+      .eq("ma_nhan_vien", maNhanVien)
+      .eq("thang_danh_gia", thangDanhGia)
+      .eq("trang_thai_duyet", "cho_duyet");
+    if (loiDoc) throw new Error(loiDoc.message);
+    const dauVet = (r: DongDaXem) => JSON.stringify([r.id, ...COT_DA_XEM.map((c) => r[c] ?? null)]);
+    const dangCo = new Set(((hienTai ?? []) as unknown as ChiTieuKpiRow[]).map(dauVet));
+    const daThay = new Set(daXem.map(dauVet));
+    const lech = [...dangCo].filter((x) => !daThay.has(x)).length || [...daThay].filter((x) => !dangCo.has(x)).length;
+    if (lech > 0) {
+      throw new XungDotError(
+        `Có ${lech} dòng của nhân viên này vừa thay đổi nên chưa duyệt dòng nào. Danh sách đã được tải lại, vui lòng kiểm tra rồi duyệt lại.`,
+      );
+    }
+    const { error } = await supabase
+      .from("Chi tieu KPIs")
+      .update({ trang_thai_duyet: "da_duyet", ghi_chu_duyet: null })
+      .in("id", daXem.map((r) => r.id))
+      .eq("trang_thai_duyet", "cho_duyet");
+    if (error) throw new Error(error.message);
 
-  revalidatePath("/kpi");
+    lamMoiTrangKpi();
+  });
 }
 
-export async function tuChoiDongKpi(id: string, lyDo: string) {
-  await assertQuanLy();
-  const trimmed = lyDo.trim();
-  if (!trimmed) throw new Error("Cần nhập lý do trước khi từ chối.");
+export async function tuChoiDongKpi(daXem: DongDaXem, lyDo: string): Promise<KetQuaKpi> {
+  return traKetQua(async () => {
+    await assertQuanLy();
+    const trimmed = lyDo.trim();
+    if (!trimmed) throw new Error("Cần nhập lý do trước khi từ chối.");
 
-  const supabase = await createClient();
-  const { error } = await supabase
-    .from("Chi tieu KPIs")
-    .update({ trang_thai_duyet: "tu_choi", ghi_chu_duyet: trimmed })
-    .eq("id", id);
-  if (error) throw new Error(error.message);
+    const supabase = await createClient();
+    await capNhatNeuChuaDoi(supabase, daXem, { trang_thai_duyet: "tu_choi", ghi_chu_duyet: trimmed });
 
-  revalidatePath("/kpi");
+    lamMoiTrangKpi();
+  });
 }
 
 // SS/ASM sua truc tiep 1 dong (bat ky trang thai nao, ke ca da duyet) roi
@@ -503,13 +604,14 @@ export async function moLaiDongKpi(id: string) {
 // tu_choi) - danh cho SS/ASM don dep truc tiep tu man hinh Phe duyet, khac
 // voi xoaDongKpiNhap() (chi cho chinh NV xoa dong "nhap" cua minh o man hinh
 // Xay dung).
-export async function xoaDongKpi(id: string) {
-  await assertQuanLy();
-  const supabase = await createClient();
-  const { error } = await supabase.from("Chi tieu KPIs").delete().eq("id", id);
-  if (error) throw new Error(error.message);
+export async function xoaDongKpi(daXem: DongDaXem): Promise<KetQuaKpi> {
+  return traKetQua(async () => {
+    await assertQuanLy();
+    const supabase = await createClient();
+    await xoaNeuChuaDoi(supabase, daXem);
 
-  revalidatePath("/kpi");
+    lamMoiTrangKpi();
+  });
 }
 
 export type DieuChinhKeHoachInput = {
@@ -524,38 +626,39 @@ export type DieuChinhKeHoachInput = {
 // KHONG dong thoi doi trang_thai_duyet (khac suaVaDuyetDongKpi() - ham do vua
 // sua vua tu dong duyet luon). Chi cap nhat truong nao duoc truyen vao (khac
 // undefined) - cho phep sua rieng 1-2 truong ma khong dong lai ca dong.
-export async function dieuChinhKeHoachDongKpi(id: string, input: DieuChinhKeHoachInput) {
-  await assertQuanLy();
-  const row: Record<string, number | string | null> = {};
+export async function dieuChinhKeHoachDongKpi(daXem: DongDaXem, input: DieuChinhKeHoachInput): Promise<KetQuaKpi> {
+  return traKetQua(async () => {
+    await assertQuanLy();
+    const row: Record<string, number | string | null> = {};
 
-  if (input.soLuongKhachHangKeHoach !== undefined) {
-    row.so_luong_khach_hang_ke_hoach = input.soLuongKhachHangKeHoach;
-  }
-  if (input.sanLuongKeHoachToiThieu !== undefined) {
-    row.san_luong_ke_hoach_toi_thieu = input.sanLuongKeHoachToiThieu;
-  }
-  if (input.soLuongToiThieuCanDat !== undefined) {
-    row.so_luong_toi_thieu_can_dat = input.soLuongToiThieuCanDat;
-  }
-  if (input.soTienKeHoach !== undefined) {
-    if (input.soTienKeHoach == null || !Number.isFinite(input.soTienKeHoach) || input.soTienKeHoach <= 0) {
-      throw new Error("Số tiền kế hoạch phải là số lớn hơn 0.");
+    if (input.soLuongKhachHangKeHoach !== undefined) {
+      row.so_luong_khach_hang_ke_hoach = input.soLuongKhachHangKeHoach;
     }
-    row.chi_tiet_ke_hoach_san_pham = String(Math.round(input.soTienKeHoach));
-  }
-  if (input.diemKpisKeHoach !== undefined) {
-    if (input.diemKpisKeHoach == null || !Number.isFinite(input.diemKpisKeHoach) || input.diemKpisKeHoach < 0) {
-      throw new Error("Điểm KPI kế hoạch phải là số không âm.");
+    if (input.sanLuongKeHoachToiThieu !== undefined) {
+      row.san_luong_ke_hoach_toi_thieu = input.sanLuongKeHoachToiThieu;
     }
-    row.diem_kpis_ke_hoach = input.diemKpisKeHoach;
-  }
-  if (Object.keys(row).length === 0) return;
+    if (input.soLuongToiThieuCanDat !== undefined) {
+      row.so_luong_toi_thieu_can_dat = input.soLuongToiThieuCanDat;
+    }
+    if (input.soTienKeHoach !== undefined) {
+      if (input.soTienKeHoach == null || !Number.isFinite(input.soTienKeHoach) || input.soTienKeHoach <= 0) {
+        throw new Error("Số tiền kế hoạch phải là số lớn hơn 0.");
+      }
+      row.chi_tiet_ke_hoach_san_pham = String(Math.round(input.soTienKeHoach));
+    }
+    if (input.diemKpisKeHoach !== undefined) {
+      if (input.diemKpisKeHoach == null || !Number.isFinite(input.diemKpisKeHoach) || input.diemKpisKeHoach < 0) {
+        throw new Error("Điểm KPI kế hoạch phải là số không âm.");
+      }
+      row.diem_kpis_ke_hoach = input.diemKpisKeHoach;
+    }
+    if (Object.keys(row).length === 0) return;
 
-  const supabase = await createClient();
-  const { error } = await supabase.from("Chi tieu KPIs").update(row).eq("id", id);
-  if (error) throw new Error(error.message);
+    const supabase = await createClient();
+    await capNhatNeuChuaDoi(supabase, daXem, row);
 
-  revalidatePath("/kpi");
+    lamMoiTrangKpi();
+  });
 }
 
 // ==================== Tim kiem danh sach tong (khong gioi han theo NV) ====================

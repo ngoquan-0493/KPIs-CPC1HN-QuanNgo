@@ -13,6 +13,7 @@ import {
   layTenKhachTheoMa,
   type ChiTieuKpiRow,
   type ChoDuyetGroup,
+  type KetQuaKpi,
 } from "@/app/(app)/kpi/build-actions";
 import {
   layCauHinhChiTieu,
@@ -21,6 +22,7 @@ import {
 } from "@/lib/kpi-chi-tieu";
 import { ghepTenMa } from "@/lib/display";
 import { Card, Badge, EmptyState, SectionHeading } from "@/components/ui";
+import CanhBaoXungDot from "@/components/canh-bao-xung-dot";
 
 const inputClass =
   "rounded-lg border border-slate-200 p-2 text-xs outline-none transition-colors focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15";
@@ -114,10 +116,12 @@ function DongKpi({
   row,
   tenKhach,
   onXongViec,
+  onXungDot,
 }: {
   row: ChiTieuKpiRow;
   tenKhach: string | null;
   onXongViec: () => void;
+  onXungDot: (noiDung: string) => void;
 }) {
   const cauHinh = layCauHinhChiTieu(row.chi_tieu);
   const [tuChoiMode, setTuChoiMode] = useState(false);
@@ -126,13 +130,23 @@ function DongKpi({
   const [form, setForm] = useState<DieuChinhForm>(() => rowToDieuChinhForm(row));
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  // Noi dung dong luc mo form tu choi/dieu chinh: can cu de biet dong co bi nguoi khac doi trong luc dang nhap hay khong.
+  const [rowDaXem, setRowDaXem] = useState<ChiTieuKpiRow>(row);
+
+  function xuLy(kq: KetQuaKpi) {
+    if (!kq.error) return onXongViec();
+    if (!kq.xungDot) return setErrorMsg(kq.error);
+    setTuChoiMode(false);
+    setDieuChinhMode(false);
+    setLyDo("");
+    onXungDot(kq.error);
+  }
 
   function handleDuyet() {
     setErrorMsg(null);
     startTransition(async () => {
       try {
-        await duyetDongKpi(row.id);
-        onXongViec();
+        xuLy(await duyetDongKpi(row));
       } catch (e) {
         setErrorMsg(e instanceof Error ? e.message : "Có lỗi xảy ra.");
       }
@@ -143,8 +157,7 @@ function DongKpi({
     setErrorMsg(null);
     startTransition(async () => {
       try {
-        await tuChoiDongKpi(row.id, lyDo);
-        onXongViec();
+        xuLy(await tuChoiDongKpi(rowDaXem, lyDo));
       } catch (e) {
         setErrorMsg(e instanceof Error ? e.message : "Có lỗi xảy ra.");
       }
@@ -156,8 +169,7 @@ function DongKpi({
     setErrorMsg(null);
     startTransition(async () => {
       try {
-        await xoaDongKpi(row.id);
-        onXongViec();
+        xuLy(await xoaDongKpi(row));
       } catch (e) {
         setErrorMsg(e instanceof Error ? e.message : "Có lỗi xảy ra.");
       }
@@ -168,7 +180,7 @@ function DongKpi({
     setErrorMsg(null);
     startTransition(async () => {
       try {
-        await dieuChinhKeHoachDongKpi(row.id, {
+        const kq = await dieuChinhKeHoachDongKpi(rowDaXem, {
           soLuongKhachHangKeHoach: cauHinh?.canSoLuongKhach
             ? form.soLuongKhachHangKeHoach
               ? Number(form.soLuongKhachHangKeHoach)
@@ -191,8 +203,8 @@ function DongKpi({
             : undefined,
           diemKpisKeHoach: Number(form.diemKpisKeHoach || 0),
         });
-        setDieuChinhMode(false);
-        onXongViec();
+        if (!kq.error) setDieuChinhMode(false);
+        xuLy(kq);
       } catch (e) {
         setErrorMsg(e instanceof Error ? e.message : "Có lỗi xảy ra.");
       }
@@ -323,7 +335,10 @@ function DongKpi({
                 </button>
                 <button
                   disabled={isPending}
-                  onClick={() => setTuChoiMode(true)}
+                  onClick={() => {
+                    setRowDaXem(row);
+                    setTuChoiMode(true);
+                  }}
                   className="rounded-lg bg-red-50 px-2.5 py-1 text-xs font-medium text-red-700 hover:bg-red-100 disabled:opacity-50"
                 >
                   Từ chối
@@ -332,7 +347,12 @@ function DongKpi({
             )}
             <button
               disabled={isPending}
-              onClick={() => setDieuChinhMode(true)}
+              onClick={() => {
+                setRowDaXem(row);
+                setForm(rowToDieuChinhForm(row));
+                setErrorMsg(null);
+                setDieuChinhMode(true);
+              }}
               className="text-blue-700 hover:underline disabled:opacity-50"
             >
               Điều chỉnh
@@ -396,6 +416,7 @@ export default function KpiDuyet({
   const [groups, setGroups] = useState<ChoDuyetGroup[]>(groupsBanDau);
   const [tenKhachMap, setTenKhachMap] = useState<Record<string, string>>(tenKhachBanDau);
   const [loading, setLoading] = useState(false);
+  const [canhBao, setCanhBao] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   // Loc theo ten nhan vien - chi loc TRONG PHAM VI da duoc RLS scope san
   // (SS chi thay NV nhom minh, ASM thay ca team quan ly), khong phai loc
@@ -425,29 +446,33 @@ export default function KpiDuyet({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [thang]);
 
-  function handleDuyetTatCa(maNhanVien: string) {
+  // Loi hay xung dot deu tai lai danh sach de nguoi duyet thay so lieu moi nhat.
+  function chay(viec: () => Promise<KetQuaKpi>) {
     startTransition(async () => {
-      await duyetHangLoatChoNv(maNhanVien, thang);
-      await taiLai(thang);
+      try {
+        const kq = await viec();
+        setCanhBao(kq.error ?? null);
+        await taiLai(thang);
+      } catch (e) {
+        setCanhBao(e instanceof Error ? e.message : "Có lỗi xảy ra, vui lòng tải lại trang.");
+      }
     });
+  }
+
+  function handleDuyetTatCa(g: ChoDuyetGroup) {
+    chay(() => duyetHangLoatChoNv(g.ma_nhan_vien, thang, g.rows.filter((r) => r.trang_thai_duyet === "cho_duyet")));
   }
 
   function handleDatNguong(maNhanVien: string, chiTieu: string, nguong: string) {
     const n = Number(nguong);
     if (!Number.isFinite(n) || n <= 0) return;
-    startTransition(async () => {
-      await datNguongNhomChoDuyet(maNhanVien, chiTieu, thang, n);
-      await taiLai(thang);
-    });
+    chay(() => datNguongNhomChoDuyet(maNhanVien, chiTieu, thang, n));
   }
 
   function handleDatDiemKeHoachNhom(maNhanVien: string, chiTieu: string, diem: string) {
     const n = Number(diem);
     if (!Number.isFinite(n) || n < 0) return;
-    startTransition(async () => {
-      await datDiemKeHoachNhomChoDuyet(maNhanVien, chiTieu, thang, n);
-      await taiLai(thang);
-    });
+    chay(() => datDiemKeHoachNhomChoDuyet(maNhanVien, chiTieu, thang, n));
   }
 
   // Danh sach nhan vien de loc - lay tu chinh cac group dang co (da duoc
@@ -510,6 +535,7 @@ export default function KpiDuyet({
         description={`${formatThang(thang)} · ${groupsHienThi.length} nhân viên · ${tongSoDong} dòng (${tongChoDuyet} đang chờ duyệt)`}
       />
 
+      {canhBao && <CanhBaoXungDot noiDung={canhBao} onDong={() => setCanhBao(null)} />}
       {loading && <p className="text-sm text-slate-400">Đang tải…</p>}
 
       {!loading && groupsHienThi.length === 0 && (
@@ -536,7 +562,7 @@ export default function KpiDuyet({
                       <Badge tone="warning">{soDongChoDuyet} chờ duyệt</Badge>
                       <button
                         disabled={isPending}
-                        onClick={() => handleDuyetTatCa(g.ma_nhan_vien)}
+                        onClick={() => handleDuyetTatCa(g)}
                         className="rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
                       >
                         Duyệt tất cả
@@ -576,9 +602,10 @@ export default function KpiDuyet({
                           <input
                             type="number"
                             min={0}
+                            key={`nguong-${nguongHienTai ?? ""}`}
                             defaultValue={nguongHienTai ?? ""}
                             disabled={isPending}
-                            onBlur={(e) => e.target.value && handleDatNguong(g.ma_nhan_vien, chiTieu, e.target.value)}
+                            onBlur={(e) => e.target.value && e.target.value !== e.target.defaultValue && handleDatNguong(g.ma_nhan_vien, chiTieu, e.target.value)}
                             className={`w-16 ${inputClass}`}
                             title={`Số dòng tối thiểu trong nhóm "${chiTieu}" cần đạt để được 100% điểm cả nhóm`}
                           />
@@ -589,10 +616,11 @@ export default function KpiDuyet({
                           <input
                             type="number"
                             min={0}
+                            key={`diem-${diemKeHoachNhomHienTai ?? ""}`}
                             defaultValue={diemKeHoachNhomHienTai ?? ""}
                             disabled={isPending}
                             onBlur={(e) =>
-                              e.target.value && handleDatDiemKeHoachNhom(g.ma_nhan_vien, chiTieu, e.target.value)
+                              e.target.value && e.target.value !== e.target.defaultValue && handleDatDiemKeHoachNhom(g.ma_nhan_vien, chiTieu, e.target.value)
                             }
                             className={`w-20 ${inputClass}`}
                             title={`Tổng điểm KPI kế hoạch cho cả nhóm "${chiTieu}" tháng này`}
@@ -620,7 +648,14 @@ export default function KpiDuyet({
                         key={row.id}
                         row={row}
                         tenKhach={row.ma_khach ? tenKhachMap[row.ma_khach] ?? null : null}
-                        onXongViec={() => taiLai(thang)}
+                        onXongViec={() => {
+                          setCanhBao(null);
+                          taiLai(thang);
+                        }}
+                        onXungDot={(noiDung) => {
+                          setCanhBao(noiDung);
+                          taiLai(thang);
+                        }}
                       />
                     ))}
                   </tbody>
