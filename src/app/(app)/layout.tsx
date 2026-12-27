@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { getCurrentEmployee } from "@/lib/current-employee";
 import SignOutButton from "@/components/sign-out-button";
+import { DieuHuongProvider } from "@/components/dieu-huong";
 import NavLinks from "@/components/nav-links";
 import AppSidebar from "@/components/app-sidebar";
 import { Avatar } from "@/components/ui";
@@ -58,7 +59,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
       {/* pb-20: chua khong gian cho bottom nav co dinh tren dien thoai, tranh
           che noi dung cuoi trang. */}
-      <main className="min-w-0 flex-1 overflow-x-hidden pb-20 lg:pb-0">{children}</main>
+      <main className="min-w-0 flex-1 overflow-x-hidden pb-20 lg:pb-0">
+        <DieuHuongProvider>{children}</DieuHuongProvider>
+      </main>
 
       <NavLinks viTri={employee["Vị trí"]} variant="bottom" />
     </div>

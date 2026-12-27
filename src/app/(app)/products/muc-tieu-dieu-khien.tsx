@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter, usePathname, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
+import { useDieuHuong } from "@/components/dieu-huong";
 import { Badge, Card } from "@/components/ui";
 import { nhanQuy, fmtNgay, type CauHinhQuy } from "@/lib/muc-tieu-quy";
 import { taoNhapMucTieuQuy, capNhatTyLeMucTieuQuy, capNhatThemThangMucTieuQuy, chotMucTieuQuy } from "./muc-tieu-actions";
@@ -26,8 +27,7 @@ export default function MucTieuDieuKhien({
   coQuyNow: boolean;
 }) {
   const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
+  const { giaTri, doi } = useDieuHuong();
   const [isPending, startTransition] = useTransition();
   const [loi, setLoi] = useState<string | null>(null);
   const [xacNhan, setXacNhan] = useState<"tao" | "chot" | null>(null);
@@ -35,11 +35,11 @@ export default function MucTieuDieuKhien({
 
   function doiKy(value: string) {
     const [nam, quy] = value.split("-");
-    const params = new URLSearchParams(searchParams.toString());
-    params.set("tab", "muc-tieu");
-    params.set("nam", nam);
-    params.set("quy", quy);
-    router.push(`${pathname}?${params.toString()}`);
+    doi((p) => {
+      p.set("tab", "muc-tieu");
+      p.set("nam", nam);
+      p.set("quy", quy);
+    });
   }
 
   function chay(fn: () => Promise<{ error?: string }>) {
@@ -66,7 +66,7 @@ export default function MucTieuDieuKhien({
           <label className="flex items-center gap-2 text-sm text-slate-600">
             Kỳ
             <select
-              value={`${chon.nam}-${chon.quy}`}
+              value={`${giaTri("nam", String(chon.nam))}-${giaTri("quy", String(chon.quy))}`}
               onChange={(e) => doiKy(e.target.value)}
               className="cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700 shadow-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
             >

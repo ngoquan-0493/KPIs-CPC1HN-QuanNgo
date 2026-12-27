@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter, usePathname, useSearchParams } from "next/navigation";
+import { useDieuHuong } from "@/components/dieu-huong";
 import { useState } from "react";
 
 // Bo loc theo san pham cho trang /products - dung datalist thay vi <select>
@@ -14,17 +14,13 @@ export default function ProductSelector({
   products: string[];
   selected: string;
 }) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
+  const { doi } = useDieuHuong();
   const [value, setValue] = useState(selected);
 
   function handleChange(v: string) {
     setValue(v);
     if (!products.includes(v) || v === selected) return;
-    const params = new URLSearchParams(searchParams.toString());
-    params.set("sp", v);
-    router.push(`${pathname}?${params.toString()}`);
+    doi((p) => p.set("sp", v));
   }
 
   return (

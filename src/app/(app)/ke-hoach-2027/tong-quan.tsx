@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { LienKet as Link } from "@/components/dieu-huong";
 import { Badge, Card, SectionHeading, StatCard } from "@/components/ui";
 import { IconAlert, IconCheck, IconTarget, IconWallet } from "@/components/icons";
 import { pct, so, tang, thoiGianQuy, toneTrangThai, trangThaiGom, trieu, type DongTong, type TongQuan } from "@/lib/ke-hoach-2027";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Link from "next/link";
+import { LienKet as Link } from "@/components/dieu-huong";
 import { useRouter } from "next/navigation";
 import { Badge, Card } from "@/components/ui";
 import { cacNgay, coViTri, KHACH_TOI_THIEU, khuVuc, kmNgay, loaiGhe, MAU, ngayThang, tongTrieu, TRANG_THAI, vuotQuyTac, type NvTuyen } from "@/lib/cung-tuyen";

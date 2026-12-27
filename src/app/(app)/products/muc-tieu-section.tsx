@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { LienKet as Link } from "@/components/dieu-huong";
 import { createClient } from "@/lib/supabase/server";
 import ProductsTabs from "@/components/products-tabs";
 import { Card, EmptyState, PageHeader, StatCard } from "@/components/ui";

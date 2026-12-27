@@ -1,15 +1,13 @@
 "use client";
 
-import { useRouter, usePathname, useSearchParams } from "next/navigation";
+import { useDieuHuong } from "@/components/dieu-huong";
 
 // Cung pattern voi CustomersTabs: chuyen tab trong cung 1 trang /kpi, giu
 // nguyen cac query param khac (thang, ss, nv) dang co. "duyet" chi hien voi
 // SS/ASM (kiem tra o page.tsx truoc khi render component nay).
 export default function KpiTabs({ hienThiDuyet }: { hienThiDuyet: boolean }) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const current = searchParams.get("tab") ?? "";
+  const { thamSo, doi } = useDieuHuong();
+  const current = thamSo.get("tab") ?? "";
 
   const TABS = [
     { value: "", label: "Tiến độ" },
@@ -18,10 +16,10 @@ export default function KpiTabs({ hienThiDuyet }: { hienThiDuyet: boolean }) {
   ];
 
   function goTo(value: string) {
-    const params = new URLSearchParams(searchParams.toString());
-    if (value) params.set("tab", value);
-    else params.delete("tab");
-    router.push(`${pathname}?${params.toString()}`);
+    doi((p) => {
+      if (value) p.set("tab", value);
+      else p.delete("tab");
+    });
   }
 
   return (

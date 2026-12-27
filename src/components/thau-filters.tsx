@@ -1,20 +1,18 @@
 "use client";
 
-import { useRouter, usePathname, useSearchParams } from "next/navigation";
+import { useDieuHuong } from "@/components/dieu-huong";
 import { useState, useEffect } from "react";
 
 // Bo loc dung rieng cho trang Thau. Giu nguyen moi query param khac khi doi 1
 // bo loc (cung quy uoc voi SsFilter/NvFilter o cac trang khac).
 function useUpdateParam() {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
+  const { doi } = useDieuHuong();
 
   return (key: string, value: string) => {
-    const params = new URLSearchParams(searchParams.toString());
-    if (value) params.set(key, value);
-    else params.delete(key);
-    router.push(`${pathname}?${params.toString()}`);
+    doi((p) => {
+      if (value) p.set(key, value);
+      else p.delete(key);
+    });
   };
 }
 
@@ -30,12 +28,12 @@ export function ThauSelect({
   allLabel: string;
   options: { value: string; label: string }[];
 }) {
-  const searchParams = useSearchParams();
+  const { thamSo } = useDieuHuong();
   const update = useUpdateParam();
 
   return (
     <select
-      value={searchParams.get(paramKey) ?? ""}
+      value={thamSo.get(paramKey) ?? ""}
       onChange={(e) => update(paramKey, e.target.value)}
       className={SELECT_CLASS}
     >
@@ -52,9 +50,9 @@ export function ThauSelect({
 // O tim kiem theo ten/ma khach hoac so hop dong. Debounce 400ms de khong ban
 // 1 request moi ky tu.
 export function ThauSearch() {
-  const searchParams = useSearchParams();
+  const { thamSo } = useDieuHuong();
   const update = useUpdateParam();
-  const current = searchParams.get("q") ?? "";
+  const current = thamSo.get("q") ?? "";
   const [value, setValue] = useState(current);
 
   useEffect(() => {

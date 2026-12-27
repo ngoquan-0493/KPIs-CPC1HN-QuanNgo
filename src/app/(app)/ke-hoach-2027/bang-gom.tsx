@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { LienKet as Link } from "@/components/dieu-huong";
 import { Badge, Card } from "@/components/ui";
 import { pct, so, tang, toneTrangThai, trangThaiGom, trieu, type DongGom } from "@/lib/ke-hoach-2027";
 import SuaSanPham from "./sua-san-pham";

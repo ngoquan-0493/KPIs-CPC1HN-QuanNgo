@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { LienKet as Link } from "@/components/dieu-huong";
 import { Card } from "@/components/ui";
 import { trieu, type MaTran } from "@/lib/ke-hoach-2027";
 

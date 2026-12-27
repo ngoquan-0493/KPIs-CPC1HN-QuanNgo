@@ -1,24 +1,22 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter, usePathname, useSearchParams } from "next/navigation";
+import { useDieuHuong } from "@/components/dieu-huong";
 
 // O tim kiem dung chung, giu nguyen moi query param khac (ss, nv...) khi
 // submit - cung nguyen tac voi SsFilter/NvFilter. Dung state noi bo cho input
 // de go duoc tu do truoc khi Enter/bam nut, khong push router tren tung phim.
 export default function SearchInput({ placeholder = "Tìm kiếm..." }: { placeholder?: string }) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const [value, setValue] = useState(searchParams.get("q") ?? "");
+  const { thamSo, doi } = useDieuHuong();
+  const [value, setValue] = useState(thamSo.get("q") ?? "");
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
-    const params = new URLSearchParams(searchParams.toString());
     const trimmed = value.trim();
-    if (trimmed) params.set("q", trimmed);
-    else params.delete("q");
-    router.push(`${pathname}?${params.toString()}`);
+    doi((p) => {
+      if (trimmed) p.set("q", trimmed);
+      else p.delete("q");
+    });
   }
 
   return (

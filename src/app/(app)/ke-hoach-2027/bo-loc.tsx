@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useDieuHuong } from "@/components/dieu-huong";
 import { KENH, TRANG_THAI, XU_HUONG, type Nv } from "@/lib/ke-hoach-2027";
 import OTimKiem from "./o-tim-kiem";
 
@@ -22,21 +22,19 @@ function TheLoc({ nhan, ten, onBo }: { nhan: string; ten: string; onBo: () => vo
 
 // Thanh loc dung chung cho cac tab. Moi bo loc la 1 query param, doi bo loc thi ve trang 1.
 export default function BoLoc({ nv, laAsm, chiTiet, coSo, tenSp, tenKhach }: { nv: Nv[]; laAsm: boolean; chiTiet: boolean; coSo: boolean; tenSp: string | null; tenKhach: string | null }) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const sp = useSearchParams();
+  const { thamSo: sp, doi: doiThamSo } = useDieuHuong();
   const ss = sp.get("ss") ?? "";
   const dsSs = [...new Map(nv.map((n) => [n.ma_ss, n.ten_ss])).entries()];
   const dsNv = ss ? nv.filter((n) => n.ma_ss === ss) : nv;
 
   function doi(thay: Record<string, string>) {
-    const p = new URLSearchParams(sp.toString());
-    for (const [k, v] of Object.entries(thay)) {
-      if (v) p.set(k, v);
-      else p.delete(k);
-    }
-    p.delete("trang");
-    router.push(`${pathname}?${p.toString()}`);
+    doiThamSo((p) => {
+      for (const [k, v] of Object.entries(thay)) {
+        if (v) p.set(k, v);
+        else p.delete(k);
+      }
+      p.delete("trang");
+    });
   }
 
   const chon = (khoa: string, nhan: string, ds: [string, string][]) => (

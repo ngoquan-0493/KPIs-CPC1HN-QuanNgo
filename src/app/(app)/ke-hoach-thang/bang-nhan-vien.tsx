@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { LienKet as Link } from "@/components/dieu-huong";
 import { Badge, Card, EmptyState } from "@/components/ui";
 import { so } from "@/lib/ke-hoach-2027";
 import { trangThaiKeHoach, trieuDong as trieu, type NvThang } from "@/lib/ke-hoach-thang";

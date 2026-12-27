@@ -1,17 +1,17 @@
 "use client";
 
-import { useRouter, usePathname, useSearchParams } from "next/navigation";
+import { useDieuHuong } from "@/components/dieu-huong";
 
 export default function PeriodPicker({ nam, thang }: { nam: number; thang: number }) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
+  const { giaTri, doi } = useDieuHuong();
+  const chonNam = giaTri("nam", String(nam));
+  const chonThang = giaTri("thang", String(thang));
 
-  function update(nextNam: number, nextThang: number) {
-    const params = new URLSearchParams(searchParams.toString());
-    params.set("nam", String(nextNam));
-    params.set("thang", String(nextThang));
-    router.push(`${pathname}?${params.toString()}`);
+  function update(nextNam: string, nextThang: string) {
+    doi((p) => {
+      p.set("nam", nextNam);
+      p.set("thang", nextThang);
+    });
   }
 
   const years = Array.from({ length: 5 }, (_, i) => new Date().getFullYear() - i);
@@ -22,8 +22,8 @@ export default function PeriodPicker({ nam, thang }: { nam: number; thang: numbe
   return (
     <div className="flex items-center gap-2">
       <select
-        value={thang}
-        onChange={(e) => update(nam, Number(e.target.value))}
+        value={chonThang}
+        onChange={(e) => update(chonNam, e.target.value)}
         className={selectClass}
       >
         {months.map((m) => (
@@ -33,8 +33,8 @@ export default function PeriodPicker({ nam, thang }: { nam: number; thang: numbe
         ))}
       </select>
       <select
-        value={nam}
-        onChange={(e) => update(Number(e.target.value), thang)}
+        value={chonNam}
+        onChange={(e) => update(e.target.value, chonThang)}
         className={selectClass}
       >
         {years.map((y) => (

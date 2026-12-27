@@ -1006,7 +1006,15 @@ không), sau đó nhờ user xoá thư mục `_to_delete` khi xong việc. Các 
 - Quy tắc Quân chốt 24/12/2026: bỏ hợp đồng số bắt đầu AT; hợp đồng hết hạn không tính vào tổng (vẫn lưu, tra bằng bộ lọc trạng thái);
   mặc định chỉ hiện khách nhóm ASM (khách có trong `kh27_khach_hang`), dữ liệu toàn bộ khách vẫn giữ (`?pv=tat_ca`).
 - Cùng hợp đồng viết hoa/thường: nếu số kế hoạch dòng sau = số còn lại dòng trước thì là phần chép tiếp, giữ kế hoạch dòng đầu, cộng thực hiện, lấy còn lại dòng sau.
-- Tick "Cập nhật cả Kế hoạch 2027": thay `kh27_thau`, đặt `kh27_trang_thai.thau_web=1`. Workflow n8n "21 - KH2027 tự ghi danh sách thầu ra Sheet" (nhập từ `Claude outputs/n8n-21-ghi-thau-ra-sheet.json`) ghi ra trang Thầu của Google Sheet rồi đặt 2.
+- Tick "Cập nhật cả Kế hoạch 2027": thay `kh27_thau`, đặt `kh27_trang_thai.thau_web=1`. Workflow n8n "21 - KH2027 tự ghi danh sách thầu ra Sheet" (id `zjiDhNNWgoHx63dq`, chạy mỗi 2 phút, đang bật) ghi ra trang Thầu của Google Sheet rồi đặt 2.
   Từ báo cáo tháng 1/2027 ô này mặc định tắt, vì số còn lại giảm dần sẽ kéo giảm mục tiêu các dòng "Thầu mới".
 - SQL: `Claude outputs/thau_nap_bao_cao_tu_web.sql`. Đã cài trên Supabase Singapore 24/12/2026 (migration `thau_nap_bao_cao_tu_web`).
 - Không chạy lại workflow n8n "11 Import BC Thầu": sẽ ghi đè bằng file cũ.
+
+## 20. Giữ ấm server và phản hồi khi bấm bộ lọc (27/12/2026)
+
+- `keep-warm` trước đây chỉ gọi `/login`, là trang tĩnh CDN trả từ cache, nên server function không được đánh thức. Nay gọi `/api/giu-am`
+  (route động, đã loại khỏi matcher của `src/middleware.ts`, có 1 truy vấn nhẹ tới Supabase) mỗi 5 phút, 6h-21h. Log ghi "KHONG DAT" nếu bị chuyển hướng hoặc lỗi.
+- Mọi bộ lọc đổi query param trong cùng trang phải dùng `useDieuHuong()` / `LienKet` ở `src/components/dieu-huong.tsx`, không gọi `router.push` trực tiếp:
+  hiện ngay "Đang tải…", ô chọn giữ giá trị vừa bấm, đổi liên tiếp nhiều bộ lọc không mất lựa chọn trước.
+- Chẩn đoán đầy đủ và các việc chưa làm: project doc `claude/chan-doan-toc-do-web-27.12.md`.

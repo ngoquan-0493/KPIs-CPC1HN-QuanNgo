@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter, usePathname, useSearchParams } from "next/navigation";
+import { useDieuHuong } from "@/components/dieu-huong";
 import { ghepTenMa } from "@/lib/display";
 
 // Bo loc theo nhan vien, dung chung cho 3 trang (Doanh so, KPI, De xuat & Danh
@@ -13,20 +13,18 @@ export default function NvFilter({
 }: {
   employees: { code: string; name: string }[];
 }) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
+  const { thamSo, doi } = useDieuHuong();
 
   function update(value: string) {
-    const params = new URLSearchParams(searchParams.toString());
-    if (value) params.set("nv", value);
-    else params.delete("nv");
-    router.push(`${pathname}?${params.toString()}`);
+    doi((p) => {
+      if (value) p.set("nv", value);
+      else p.delete("nv");
+    });
   }
 
   return (
     <select
-      value={searchParams.get("nv") ?? ""}
+      value={thamSo.get("nv") ?? ""}
       onChange={(e) => update(e.target.value)}
       className="cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700 shadow-sm outline-none transition-colors hover:border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
     >
