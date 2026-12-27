@@ -1,9 +1,10 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import type { Buoi } from "@/lib/cung-tuyen";
 
 // Moi ham TRA VE { error } thay vi throw. Quyen that su duoc kiem tra trong cac ham Postgres ct_*.
-type KetQua = { error?: string; so?: number; luot?: number };
+type KetQua = { error?: string; so?: number; luot?: number; id?: number };
 
 async function goi(ham: string, thamSo: Record<string, unknown>): Promise<KetQua> {
   try {
@@ -25,11 +26,12 @@ export async function xepThang(tuan: string, nv: string[]): Promise<KetQua> {
   }
   return luot ? { luot } : { error: "Chưa xếp được tuyến nào. Kiểm tra vị trí khách của nhóm." };
 }
-export async function doiNgay(id: number, ngay: string | null) {
-  return goi("ct_doi", { p_id: id, p_ngay: ngay });
+export async function chuyenKhach(id: number, ngay: string | null, buoi: Buoi | null): Promise<KetQua> {
+  return goi("ct_chuyen", { p_id: id, p_ngay: ngay, p_buoi: buoi });
 }
-export async function themKhach(tuan: string, nv: string, ngay: string | null, khach: string | null, ghiChu: string | null) {
-  return goi("ct_them", { p_tuan: tuan, p_nv: nv, p_ngay: ngay, p_khach: khach, p_ghi_chu: ghiChu });
+export async function themKhach(tuan: string, nv: string, ngay: string, buoi: Buoi, khach: string | null, ghiChu: string | null): Promise<KetQua> {
+  const r = await goi("ct_them", { p_tuan: tuan, p_nv: nv, p_ngay: ngay, p_khach: khach, p_ghi_chu: ghiChu });
+  return r.error || !r.id ? r : chuyenKhach(r.id, ngay, buoi);
 }
 export async function boKhach(id: number) {
   return goi("ct_bo", { p_id: id });

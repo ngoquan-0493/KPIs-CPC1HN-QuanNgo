@@ -2,9 +2,11 @@
 // Nguon: bang cung_tuyen_ghe, cung_tuyen_trang_thai, cung_tuyen_quy_tac va cac RPC ct_* tren Supabase (quyen kiem tra trong Postgres).
 
 export type LoaiMau = "den" | "tre" | "lan2" | "thau" | "moi";
+export type Buoi = "sang" | "chieu";
 export type LanGhe = {
   id: number;
   ngay: string | null;
+  buoi: Buoi | null;
   khach: string | null;
   ten: string;
   ghi_chu: string | null;
@@ -63,6 +65,9 @@ export const homNay = () => new Date(Date.now() + 7 * 3600e3).toISOString().slic
 export const ngayThang = (iso: string) => `${Number(iso.slice(8, 10))}/${Number(iso.slice(5, 7))}`;
 const THU = ["Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Sáng thứ 7"];
 export const cacNgay = (tuan: string) => THU.map((thu, i) => ({ thu, ngay: congNgay(tuan, i) }));
+export const TEN_BUOI: Record<Buoi, string> = { sang: "Sáng", chieu: "Chiều" };
+/** Thu 7 chi di buoi sang. */
+export const cacBuoi = (i: number): Buoi[] => (i === 5 ? ["sang"] : ["sang", "chieu"]);
 export const tenTuan = (tuan: string) => `${ngayThang(tuan)} đến ${ngayThang(congNgay(tuan, 5))}/${tuan.slice(0, 4)}`;
 
 /** Tuan mac dinh: tuan dang dien ra (chu nhat thi tuan sau), khong co thi tuan gan nhat sau do. */
