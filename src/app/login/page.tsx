@@ -3,7 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { IconSparkles } from "@/components/icons";
+import { Logo } from "@/components/logo";
+import TranhMuc from "@/components/tranh-muc";
+import { timMuc } from "@/lib/muc";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -28,23 +30,36 @@ export default function LoginPage() {
   }
 
   const inputClass =
-    "mb-4 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15";
+    "mb-4 w-full rounded-xl border border-slate-300 px-3.5 py-3 text-base outline-none transition-colors focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15";
 
   return (
-    <div className="flex min-h-screen items-center justify-center p-6">
-      <form
-        onSubmit={handleSubmit}
-        className="w-full max-w-sm rounded-2xl border border-slate-200/80 bg-white p-8 shadow-[0_8px_30px_-8px_rgba(15,23,42,0.12)]"
-      >
-        <span className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-blue-800 to-blue-600 text-white shadow-sm">
-          <IconSparkles className="h-5 w-5" />
-        </span>
-        <h1 className="mb-1 text-xl font-semibold tracking-tight text-slate-900">Đăng nhập</h1>
-        <p className="mb-6 text-sm text-slate-500">Hệ thống theo dõi bán hàng &amp; KPI</p>
+    <div className="grid min-h-screen lg:grid-cols-[1.15fr_1fr]">
+      <div className="relative flex flex-col justify-between overflow-hidden bg-[var(--nen-menu)] p-6 text-white sm:p-10 lg:p-14">
+        <div className="flex items-center gap-3">
+          <Logo className="h-11 w-11" />
+          <p className="tieu-de text-lg font-bold">CPC1 Hà Nội</p>
+        </div>
+        <div className="my-8 lg:my-0">
+          <p className="tieu-de max-w-[14ch] text-4xl leading-[1.08] font-extrabold sm:text-5xl lg:text-6xl">Bán hàng &amp; KPI</p>
+          <p className="mt-4 max-w-[44ch] text-base text-white/80">Doanh số, kế hoạch, cung tuyến và thầu của cả nhóm ở cùng một nơi.</p>
+        </div>
+        <div className="hidden gap-4 lg:grid lg:grid-cols-2" aria-hidden="true">
+          {["/sales", "/cung-tuyen", "/products", "/customers"].map((href) => (
+            <div key={href} className="flex h-36 items-end justify-center overflow-hidden rounded-2xl bg-[var(--muc)] px-3" style={{ "--muc": timMuc(href).mau } as React.CSSProperties}>
+              <TranhMuc href={href} className="h-32 w-full" />
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="flex items-start justify-center bg-white p-6 pt-10 lg:items-center lg:p-10">
+      <form onSubmit={handleSubmit} className="w-full max-w-sm">
+        <h1 className="tieu-de mb-6 text-3xl font-bold text-slate-900">Đăng nhập</h1>
 
-        <label className="mb-1 block text-sm font-medium text-slate-700">Email</label>
+        <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-slate-700">Email</label>
         <input
+          id="email"
           type="email"
+          autoComplete="username"
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -52,9 +67,11 @@ export default function LoginPage() {
           placeholder="ten@congty.com"
         />
 
-        <label className="mb-1 block text-sm font-medium text-slate-700">Mật khẩu</label>
+        <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-slate-700">Mật khẩu</label>
         <input
+          id="password"
           type="password"
+          autoComplete="current-password"
           required
           value={password}
           onChange={(e) => setPassword(e.target.value)}
@@ -69,11 +86,12 @@ export default function LoginPage() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full rounded-xl bg-gradient-to-r from-blue-800 to-blue-700 px-3 py-2.5 text-sm font-medium text-white shadow-sm transition-opacity hover:opacity-95 disabled:opacity-50"
+          className="w-full rounded-xl cursor-pointer bg-blue-700 px-3 py-3 text-base font-semibold text-white transition-colors hover:bg-blue-800 disabled:opacity-50"
         >
           {loading ? "Đang đăng nhập..." : "Đăng nhập"}
         </button>
       </form>
+      </div>
     </div>
   );
 }

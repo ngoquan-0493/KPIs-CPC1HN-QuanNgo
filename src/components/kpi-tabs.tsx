@@ -1,6 +1,7 @@
 "use client";
 
 import { useDieuHuong } from "@/components/dieu-huong";
+import { IconChartBar, IconStamp, IconTarget } from "@/components/icons";
 
 // Cung pattern voi CustomersTabs: chuyen tab trong cung 1 trang /kpi, giu
 // nguyen cac query param khac (thang, ss, nv) dang co. "duyet" chi hien voi
@@ -10,9 +11,9 @@ export default function KpiTabs({ hienThiDuyet }: { hienThiDuyet: boolean }) {
   const current = thamSo.get("tab") ?? "";
 
   const TABS = [
-    { value: "", label: "Tiến độ" },
-    { value: "xay-dung", label: "Xây dựng KPI tháng" },
-    ...(hienThiDuyet ? [{ value: "duyet", label: "Phê duyệt" }] : []),
+    { value: "", label: "Tiến độ", icon: IconChartBar },
+    { value: "xay-dung", label: "Xây dựng KPI tháng", icon: IconTarget },
+    ...(hienThiDuyet ? [{ value: "duyet", label: "Phê duyệt", icon: IconStamp }] : []),
   ];
 
   function goTo(value: string) {
@@ -23,19 +24,18 @@ export default function KpiTabs({ hienThiDuyet }: { hienThiDuyet: boolean }) {
   }
 
   return (
-    <div className="mb-5 flex flex-wrap gap-1.5 border-b border-slate-200">
+    <div className="thanh-tab mb-5">
       {TABS.map((tab) => {
         const active = current === tab.value;
+        const Icon = tab.icon;
         return (
           <button
             key={tab.value || "tien-do"}
             onClick={() => goTo(tab.value)}
-            className={`relative -mb-px cursor-pointer rounded-t-lg px-3.5 py-2 text-sm font-medium transition-colors ${
-              active
-                ? "border-b-2 border-blue-700 text-blue-800"
-                : "border-b-2 border-transparent text-slate-500 hover:text-slate-800"
-            }`}
+            aria-current={active ? "page" : undefined}
+            className={`tab cursor-pointer ${active ? "dang-chon" : ""}`}
           >
+            <Icon className="h-[18px] w-[18px]" />
             {tab.label}
           </button>
         );

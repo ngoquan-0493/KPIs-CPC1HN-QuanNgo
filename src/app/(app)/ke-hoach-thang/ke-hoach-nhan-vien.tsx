@@ -60,7 +60,7 @@ export default function KeHoachNhanVien({ thang, nv, dsNv, ds, kpi, viTri }: { t
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-lg font-semibold text-slate-900">{nv.ten}</h2>
+              <h2 className="tieu-de text-xl font-bold text-slate-900">{nv.ten}</h2>
               <Badge tone={tt.tone}>{tt.ten}</Badge>
             </div>
             <p className="mt-1 text-sm text-slate-600">
@@ -126,14 +126,14 @@ export default function KeHoachNhanVien({ thang, nv, dsNv, ds, kpi, viTri }: { t
       <BangChiTieu thang={thang} maNv={nv.ma} kpi={kpi} duocSua={duocSua} onLuu={lamMoi} />
 
       <div className="mb-3 mt-6 flex flex-wrap items-center gap-2">
-        <div className="flex gap-1.5" role="group" aria-label="Phần đang xem">
+        <div className="thanh-tab" role="group" aria-label="Phần đang xem">
           {(
             [
               ["giao", `Đang giao (${so(nv.giao)})`],
               ["chua", `Chưa giao (${so(nv.chua_giao)})`],
             ] as const
           ).map(([k, t]) => (
-            <button key={k} type="button" aria-pressed={phan === k} onClick={() => setPhan(k)} className={`cursor-pointer whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium ${phan === k ? "bg-blue-700 text-white shadow-sm" : "text-slate-600 hover:bg-slate-100"}`}>
+            <button key={k} type="button" aria-pressed={phan === k} onClick={() => setPhan(k)} className={`tab cursor-pointer ${phan === k ? "dang-chon" : ""}`}>
               {t}
             </button>
           ))}

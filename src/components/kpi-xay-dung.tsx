@@ -25,7 +25,7 @@ import {
 } from "@/lib/kpi-chi-tieu";
 import { ghepTenMa } from "@/lib/display";
 import { Card, Badge, EmptyState, SectionHeading } from "@/components/ui";
-import { IconPlus } from "@/components/icons";
+import { IconPlus, IconTarget } from "@/components/icons";
 import KpiAutocomplete from "@/components/kpi-autocomplete";
 import CanhBaoXungDot from "@/components/canh-bao-xung-dot";
 
@@ -556,7 +556,7 @@ export default function KpiXayDung({
       </div>
 
       <Card padding="p-4" className="mb-6">
-        <SectionHeading title="Thêm chỉ tiêu mới" />
+        <SectionHeading title="Thêm chỉ tiêu mới" icon={<IconTarget />} />
         <KpiRowForm form={form} setForm={setForm} disabled={isPending} nguongNhomTheoChiTieu={nguongNhomTheoChiTieu} diemKeHoachNhomTheoChiTieu={diemKeHoachNhomTheoChiTieu} />
         {errorMsg && <p className="mt-2 text-xs text-red-600">{errorMsg}</p>}
         <div className="mt-3">

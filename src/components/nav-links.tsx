@@ -1,22 +1,9 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { IconChartBar, IconCheck, IconClock, IconTarget, IconRoute, IconSparkles, IconUsers, IconBuilding, IconPackage, IconReceipt, IconWallet } from "@/components/icons";
-
-const NAV = [
-  { href: "/sales", label: "Doanh số", icon: IconChartBar },
-  { href: "/kpi", label: "KPI", icon: IconTarget },
-  { href: "/luong-thuong", label: "Lương - Thưởng", icon: IconWallet },
-  { href: "/customers", label: "Khách hàng", icon: IconBuilding },
-  { href: "/products", label: "Sản phẩm", icon: IconPackage },
-  { href: "/ke-hoach-thang", label: "Kế hoạch tháng", icon: IconClock },
-  { href: "/cung-tuyen", label: "Cung tuyến", icon: IconRoute },
-  { href: "/ke-hoach-2027", label: "Kế hoạch 2027", icon: IconCheck },
-  { href: "/thau", label: "Thầu", icon: IconReceipt },
-  { href: "/ai-review", label: "Đề xuất AI", icon: IconSparkles },
-  { href: "/team", label: "Đội nhóm", icon: IconUsers },
-];
+import { NHOM_MUC } from "@/lib/muc";
 
 export default function NavLinks({
   viTri,
@@ -32,11 +19,21 @@ export default function NavLinks({
   onNavigate?: () => void;
 }) {
   const pathname = usePathname();
+  // Dien thoai: thanh menu dai hon man hinh, keo muc dang mo vao tam nhin.
+  const dangMo = useRef<HTMLAnchorElement>(null);
+  useEffect(() => {
+    const el = dangMo.current;
+    if (el?.parentElement) el.parentElement.scrollLeft = el.offsetLeft - (el.parentElement.clientWidth - el.offsetWidth) / 2;
+  }, [pathname]);
   // NVKD chi xem du lieu ca nhan (RLS da gioi han) - trang "Doi nhom" hien
   // ca cay to chuc nen khong phu hop, an di cho gon.
   // "Ke hoach 2027" chi danh cho ASM va SS (trang cung tu chan khi mo bang duong link).
   const laQuanLy = viTri === "ASM" || viTri === "SS";
-  const items = NAV.filter((item) => (item.href !== "/team" || viTri !== "NVKD") && (item.href !== "/ke-hoach-2027" || laQuanLy));
+  const nhom = NHOM_MUC.map((n) => ({
+    ...n,
+    muc: n.muc.filter((item) => (item.href !== "/team" || viTri !== "NVKD") && (item.href !== "/ke-hoach-2027" || laQuanLy)),
+  }));
+  const items = nhom.flatMap((n) => n.muc);
 
   // Thanh dieu huong duoi cung cho dien thoai (thay the sidebar bi an o
   // (app)/layout.tsx khi man hinh nho hon lg). Dung grid chia deu theo so
@@ -44,8 +41,9 @@ export default function NavLinks({
   if (variant === "bottom") {
     return (
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 grid overflow-x-auto border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm lg:hidden"
-        style={{ gridTemplateColumns: `repeat(${items.length}, minmax(60px, 1fr))` }}
+        aria-label="Các mục"
+        className="fixed inset-x-0 bottom-0 z-40 grid overflow-x-auto bg-[var(--nen-menu)] pb-[env(safe-area-inset-bottom)] lg:hidden"
+        style={{ gridTemplateColumns: `repeat(${items.length}, minmax(70px, 1fr))` }}
       >
         {items.map((item) => {
           const active = pathname.startsWith(item.href);
@@ -53,12 +51,19 @@ export default function NavLinks({
           return (
             <Link
               key={item.href}
+              ref={active ? dangMo : undefined}
               href={item.href}
-              className={`flex min-w-0 flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-medium ${
-                active ? "text-blue-700" : "text-slate-500"
+              aria-current={active ? "page" : undefined}
+              className={`flex min-w-0 flex-col items-center justify-center gap-1 px-1 py-2 text-[11px] font-medium ${
+                active ? "text-white" : "text-white/75"
               }`}
             >
-              <Icon className={`h-5 w-5 shrink-0 ${active ? "text-blue-700" : "text-slate-400"}`} />
+              <span
+                className="flex h-8 w-12 items-center justify-center rounded-full"
+                style={active ? { background: item.sang, color: "var(--nen-menu)" } : { color: item.sang }}
+              >
+                <Icon className="h-[22px] w-[22px] shrink-0" />
+              </span>
               <span className="max-w-full truncate leading-none">{item.label}</span>
             </Link>
           );
@@ -68,37 +73,43 @@ export default function NavLinks({
   }
 
   return (
-    <nav className={`flex-1 space-y-1 overflow-y-auto py-2 ${collapsed ? "px-2" : "px-3"}`}>
-      {items.map((item) => {
-        const active = pathname.startsWith(item.href);
-        const Icon = item.icon;
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            onClick={onNavigate}
-            title={collapsed ? item.label : undefined}
-            aria-label={collapsed ? item.label : undefined}
-            className={`group relative flex items-center rounded-xl py-2.5 text-sm font-medium transition-colors ${
-              collapsed ? "justify-center px-0" : "gap-2.5 px-3"
-            } ${
-              active
-                ? "bg-blue-50 text-blue-800"
-                : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-            }`}
-          >
-            {active && (
-              <span className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-blue-700" />
-            )}
-            <Icon
-              className={`h-[18px] w-[18px] shrink-0 ${
-                active ? "text-blue-700" : "text-slate-400 group-hover:text-slate-500"
-              }`}
-            />
-            {!collapsed && item.label}
-          </Link>
-        );
-      })}
+    <nav aria-label="Các mục" className="thanh-cuon-toi flex-1 overflow-y-auto px-3 pb-2">
+      {nhom.map((n, i) => (
+        <div key={n.ten} className={i === 0 ? "" : collapsed ? "mt-1.5 border-t border-white/10 pt-1.5" : "mt-2"}>
+          {!collapsed && <p className="mb-0.5 px-1 text-xs font-medium text-white/60">{n.ten}</p>}
+          <div className="space-y-0.5">
+            {n.muc.map((item) => {
+              const active = pathname.startsWith(item.href);
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={onNavigate}
+                  title={collapsed ? item.label : undefined}
+                  aria-label={collapsed ? item.label : undefined}
+                  aria-current={active ? "page" : undefined}
+                  className={`group flex items-center rounded-xl text-sm font-medium transition-colors ${
+                    collapsed ? "justify-center p-1" : "gap-3 p-1 pr-3"
+                  } ${active ? "bg-white/15 text-white" : "text-white/80 hover:bg-white/10 hover:text-white"}`}
+                >
+                  <span
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] transition-transform duration-150 group-hover:scale-110 motion-reduce:transform-none"
+                    style={
+                      active
+                        ? { background: item.sang, color: "var(--nen-menu)" }
+                        : { background: `color-mix(in srgb, ${item.sang} 18%, transparent)`, color: item.sang }
+                    }
+                  >
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  {!collapsed && item.label}
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      ))}
     </nav>
   );
 }

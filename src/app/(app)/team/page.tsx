@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { ghepTenMa } from "@/lib/display";
 import { Card, PageHeader, EmptyState, Avatar } from "@/components/ui";
-import { IconBuilding } from "@/components/icons";
+import { IconUsers } from "@/components/icons";
 
 type Nv = {
   "Mã nhân viên": string;
@@ -34,7 +34,7 @@ export default async function TeamPage() {
     if (r["Vị trí"] === "ASM") continue;
     const asmKey = r["ASM"] ?? "Chưa rõ ASM";
     const isSsRow = r["Vị trí"] === "SS";
-    const ssKey = isSsRow ? `${r["Tên nhân viên"]} (SS)` : r["SS"] ?? "Chưa rõ SS";
+    const ssKey = (isSsRow ? r["Tên nhân viên"] : r["SS"]) || "Chưa rõ SS";
     if (!asmCodeByName.has(asmKey)) asmCodeByName.set(asmKey, r["Mã ASM"]);
     if (!ssCodeByKey.has(ssKey)) {
       ssCodeByKey.set(ssKey, isSsRow ? r["Mã nhân viên"] : r["Mã SS"]);
@@ -74,11 +74,11 @@ export default async function TeamPage() {
           return (
             <Card key={asm}>
               <div className="mb-4 flex items-center gap-2.5 border-b border-slate-100 pb-3.5">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
-                  <IconBuilding className="h-5 w-5" />
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl o-icon">
+                  <IconUsers className="h-6 w-6" />
                 </span>
                 <div className="min-w-0">
-                  <h2 className="truncate text-sm font-semibold text-slate-900">
+                  <h2 className="tieu-de truncate text-base font-bold text-slate-900">
                     ASM: {ghepTenMa(asm, asmCodeByName.get(asm))}
                   </h2>
                   <p className="text-xs text-slate-400">
@@ -90,7 +90,7 @@ export default async function TeamPage() {
                 {[...ssMap.entries()].map(([ss, members]) => (
                   <div key={ss} className="rounded-xl bg-slate-50/70 p-3.5">
                     <p className="mb-2.5 flex items-center gap-2 text-sm font-medium text-slate-700">
-                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-blue-500" />
+                      <span className="vien-nang shrink-0" />
                       {ghepTenMa(ss, ssCodeByKey.get(ss))}
                       <span className="text-xs font-normal text-slate-400">
                         ({members.length} NV)

@@ -5,7 +5,8 @@ import { DieuHuongProvider } from "@/components/dieu-huong";
 import NavLinks from "@/components/nav-links";
 import AppSidebar from "@/components/app-sidebar";
 import { Avatar } from "@/components/ui";
-import { IconSparkles } from "@/components/icons";
+import { KhungMuc } from "@/components/khung-muc";
+import { Logo } from "@/components/logo";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const employee = await getCurrentEmployee();
@@ -44,23 +45,23 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
       {/* Top bar dien thoai - thay the phan header/avatar cua sidebar khi
           sidebar bi an. */}
-      <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-slate-200/80 bg-white/90 px-4 py-3 backdrop-blur-sm lg:hidden">
+      <header className="sticky top-0 z-30 flex items-center justify-between gap-3 bg-[var(--nen-menu)] px-4 py-2.5 lg:hidden">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-blue-800 to-blue-600 text-white shadow-sm">
-            <IconSparkles className="h-4 w-4" />
-          </span>
-          <p className="truncate text-sm font-semibold text-slate-900">Bán hàng &amp; KPI</p>
+          <Logo className="h-9 w-9" />
+          <p className="tieu-de truncate text-base font-bold text-white">Bán hàng &amp; KPI</p>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
           <Avatar name={employeeName} className="h-8 w-8" />
-          <SignOutButton compact />
+          <SignOutButton compact nenToi />
         </div>
       </header>
 
       {/* pb-20: chua khong gian cho bottom nav co dinh tren dien thoai, tranh
           che noi dung cuoi trang. */}
       <main className="min-w-0 flex-1 overflow-x-hidden pb-20 lg:pb-0">
-        <DieuHuongProvider>{children}</DieuHuongProvider>
+        <DieuHuongProvider>
+          <KhungMuc>{children}</KhungMuc>
+        </DieuHuongProvider>
       </main>
 
       <NavLinks viTri={employee["Vị trí"]} variant="bottom" />

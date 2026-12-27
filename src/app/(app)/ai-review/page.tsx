@@ -12,6 +12,7 @@ import SsFilter from "@/components/ss-filter";
 import NvFilter from "@/components/nv-filter";
 import { ghepTenMa } from "@/lib/display";
 import { Card, PageHeader, SectionHeading, EmptyState, Badge } from "@/components/ui";
+import { IconAlert, IconClock, IconInbox, IconReceipt, IconSparkles, IconUsers } from "@/components/icons";
 
 type CanhBaoKiemTra = { loai: string; muc_do: string; mo_ta: string };
 
@@ -361,7 +362,7 @@ export default async function AiReviewPage({
         )}
 
         <section className="mb-8">
-          <SectionHeading title="Cần bạn xác nhận" count={nvCanXacNhan.length} />
+          <SectionHeading title="Cần bạn xác nhận" icon={<IconAlert />} count={nvCanXacNhan.length} />
           {nvCanXacNhan.length === 0 ? (
             <EmptyState>Không có đề xuất nào cần bạn xác nhận.</EmptyState>
           ) : (
@@ -375,7 +376,7 @@ export default async function AiReviewPage({
 
         {(pending.length > 0 || nvDaXacNhanChoKetQua.length > 0) && (
           <section className="mb-8">
-            <SectionHeading title="Đang chờ xử lý" />
+            <SectionHeading title="Đang chờ xử lý" icon={<IconClock />} />
             <div className="space-y-1.5">
               {pending.map((f) => (
                 <NvViecCuaToiCard
@@ -399,7 +400,7 @@ export default async function AiReviewPage({
 
         {individualReviews.length > 0 && (
           <section className="mb-8">
-            <SectionHeading title={`Đánh giá AI tuần ${latestWeek ?? "—"}`} />
+            <SectionHeading title={`Đánh giá AI tuần ${latestWeek ?? "—"}`} icon={<IconSparkles />} />
             <div className="space-y-2">
               {individualReviews.map((r) => (
                 <Card key={r.id} padding="p-3.5">
@@ -435,7 +436,7 @@ export default async function AiReviewPage({
 
         {processed.length > 0 && (
           <section>
-            <SectionHeading title="Lịch sử của tôi" />
+            <SectionHeading title="Lịch sử của tôi" icon={<IconReceipt />} />
             <div className="space-y-1.5">
               {processed.map((f) => (
                 <NvViecCuaToiCard
@@ -491,7 +492,7 @@ export default async function AiReviewPage({
 
       <section className="mb-8">
         <SectionHeading
-          title="Đề xuất hành động đang chờ duyệt"
+          title="Đề xuất hành động đang chờ duyệt" icon={<IconInbox />}
           count={pending.length}
           actions={
             <ThemViecMoiForm
@@ -535,7 +536,7 @@ export default async function AiReviewPage({
 
       <section className="mb-8">
         <SectionHeading
-          title="Đã duyệt — chờ xác nhận kết quả"
+          title="Đã duyệt — chờ xác nhận kết quả" icon={<IconClock />}
           count={canXacNhan.length}
           description="SS/ASM xác nhận đề xuất đã duyệt có thực sự thành công hay không — dùng để tính điểm hiệu quả và làm bằng chứng cho AI rút bài học dài hạn."
         />
@@ -559,7 +560,7 @@ export default async function AiReviewPage({
       </section>
 
       <section className="mb-8">
-        <SectionHeading title={`Đánh giá AI tuần ${latestWeek ?? "—"} theo nhóm SS`} />
+        <SectionHeading title={`Đánh giá AI tuần ${latestWeek ?? "—"} theo nhóm SS`} icon={<IconSparkles />} />
         {reviews.length === 0 ? (
           <EmptyState>Chưa có đánh giá AI tuần này.</EmptyState>
         ) : (
@@ -618,7 +619,7 @@ export default async function AiReviewPage({
 
       <section className="mb-8">
         <SectionHeading
-          title={`Đề xuất tuần ${latestWeek ?? "—"} theo từng nhân viên`}
+          title={`Đề xuất tuần ${latestWeek ?? "—"} theo từng nhân viên`} icon={<IconUsers />}
           count={individualReviews.length}
         />
         {individualReviews.length === 0 ? (
@@ -683,7 +684,7 @@ export default async function AiReviewPage({
 
       {processed.length > 0 && (
         <section>
-          <SectionHeading title="Đã xử lý gần đây" />
+          <SectionHeading title="Đã xử lý gần đây" icon={<IconReceipt />} />
           <div className="space-y-1.5">
             {processed.map((f) => {
               // Uu tien ly do cua NV (tu_choi) neu co - day chinh la khoang

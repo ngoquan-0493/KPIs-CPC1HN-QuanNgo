@@ -1,7 +1,11 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f6f7fb;
+  --background: #f3f5fa;
+  /* Nen menu ben trai va thanh menu dien thoai */
+  --nen-menu: #16235c;
+  /* Mau cua muc dang mo, KhungMuc ghi de theo tung trang (xem src/lib/muc.ts) */
+  --muc: #1d4ed8;
   --foreground: #1e3a8a;
 
   /* Modern minimal dashboard palette */
@@ -29,10 +33,7 @@ html {
 }
 
 body {
-  background:
-    radial-gradient(1200px 480px at 100% -10%, rgba(59, 130, 246, 0.07), transparent 60%),
-    radial-gradient(900px 420px at -10% 0%, rgba(217, 119, 6, 0.05), transparent 55%),
-    var(--background);
+  background: var(--background);
   color: #0f172a;
   font-family: var(--font-be-vietnam-pro), "Noto Sans", Arial, sans-serif;
 }
@@ -61,12 +62,86 @@ body {
   background: rgba(30, 64, 175, 0.18);
 }
 
-/* Table rows: hover nhe cho toan bo bang trong app, thay vi phai lap className
-   hover o tung file. */
+/* Chu tieu de: dau trang, tieu de khoi, ten web */
+.tieu-de {
+  font-family: var(--font-bricolage), var(--font-be-vietnam-pro), sans-serif;
+  letter-spacing: 0.012em;
+}
+
+/* O icon va nhan so nho, nhuom nhat theo mau cua muc */
+.o-icon {
+  background: color-mix(in srgb, var(--muc) 13%, white);
+  color: var(--muc);
+}
+
+/* Vien nang 2 mau dung truoc tieu de khoi khong co icon */
+.vien-nang {
+  width: 24px;
+  height: 12px;
+  border-radius: 999px;
+  border: 2px solid var(--muc);
+  background: linear-gradient(90deg, var(--muc) 50%, #ffd447 50%);
+  transform: rotate(-32deg);
+}
+
+/* Tab trong trang: kpi, khach hang, san pham, ke hoach 2027, nhom SS */
+.thanh-tab {
+  display: flex;
+  gap: 4px;
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 4px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--muc) 9%, white);
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 10px;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--muc) 55%, #1e293b);
+  transition: background-color 120ms ease;
+}
+
+.tab:hover {
+  background: color-mix(in srgb, var(--muc) 14%, white);
+}
+
+.tab.dang-chon {
+  background: var(--muc);
+  color: white;
+}
+
+.khung-muc :focus-visible {
+  outline: 2px solid var(--muc);
+  outline-offset: 2px;
+}
+
+.thanh-cuon-toi {
+  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+}
+
+/* Dau bang va dong bang dung chung cho toan app */
+.data-table thead tr {
+  border-bottom: 2px solid color-mix(in srgb, var(--muc) 55%, white);
+}
+
+.data-table thead th {
+  color: #475569;
+  font-weight: 600;
+}
+
 .data-table tbody tr {
   transition: background-color 120ms ease;
 }
 
 .data-table tbody tr:hover {
-  background-color: rgba(148, 163, 184, 0.07);
+  background-color: color-mix(in srgb, var(--muc) 5%, white);
 }

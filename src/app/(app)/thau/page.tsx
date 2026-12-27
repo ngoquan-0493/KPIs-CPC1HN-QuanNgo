@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentEmployee } from "@/lib/current-employee";
 import { Card, PageHeader, SectionHeading, EmptyState, StatCard, Badge } from "@/components/ui";
-import { IconWallet, IconClock, IconAlert, IconCheck } from "@/components/icons";
+import { IconAlert, IconCheck, IconClock, IconInbox, IconPackage, IconStamp, IconWallet } from "@/components/icons";
 import { ThauSelect, ThauSearch } from "@/components/thau-filters";
 import ThauGanNv from "@/components/thau-gan-nv";
 import ThauCapNhat from "@/components/thau-cap-nhat";
@@ -385,7 +385,7 @@ export default async function ThauPage({
 
       <Card className="mb-6">
         <SectionHeading
-          title="Hồ sơ mời thầu"
+          title="Hồ sơ mời thầu" icon={<IconInbox />}
           description="Gói thầu tự phát hiện qua email hàng ngày, tự tra cứu muasamcong.mpi.gov.vn và đối chiếu danh mục thuốc đấu thầu"
           count={queueRows.length}
         />
@@ -484,7 +484,7 @@ export default async function ThauPage({
 
       <Card className="mb-6">
         <SectionHeading
-          title="Hợp đồng sắp hết hạn còn dư hàng"
+          title="Hợp đồng sắp hết hạn còn dư hàng" icon={<IconClock />}
           description="Ưu tiên đẩy hàng trước khi hết hiệu lực"
           count={soSapHetHan}
         />
@@ -542,7 +542,7 @@ export default async function ThauPage({
 
       <Card className="mb-6">
         <SectionHeading
-          title="Hợp đồng theo giá trị còn lại"
+          title="Hợp đồng theo giá trị còn lại" icon={<IconStamp />}
           description="50 hợp đồng còn dư hàng nhiều nhất"
           count={soHopDong}
         />
@@ -634,7 +634,7 @@ export default async function ThauPage({
 
       <Card>
         <SectionHeading
-          title="Mặt hàng còn dư nhiều nhất"
+          title="Mặt hàng còn dư nhiều nhất" icon={<IconPackage />}
           description="Gộp theo tên sản phẩm chuẩn hoá"
           count={soSanPham}
         />

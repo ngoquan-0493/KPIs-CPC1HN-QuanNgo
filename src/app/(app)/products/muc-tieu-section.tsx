@@ -133,12 +133,10 @@ export default async function MucTieuQuySection({
       {cfg && (
         <>
           {laAsm && dsSs.length > 0 && (
-            <div className="mb-4 flex flex-wrap gap-1.5">
+            <div className="thanh-tab mb-4">
               <Link
                 href={href(null)}
-                className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
-                  !ssView ? "bg-blue-700 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                }`}
+                className={`tab ${!ssView ? "dang-chon" : ""}`}
               >
                 Tất cả ASM
               </Link>
@@ -146,11 +144,7 @@ export default async function MucTieuQuySection({
                 <Link
                   key={ma}
                   href={href(ma)}
-                  className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
-                    ssView && normCode(ssView) === normCode(ma)
-                      ? "bg-blue-700 text-white"
-                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                  }`}
+                  className={`tab ${ssView && normCode(ssView) === normCode(ma) ? "dang-chon" : ""}`}
                 >
                   {ten}
                 </Link>

@@ -165,7 +165,7 @@ export default function LuoiNhom({ tuan, nv, lienKet }: { tuan: string; nv: NvTu
       </Card>
       {ghe.length > 0 && can.length > 0 && (
         <section className="mt-5">
-          <h2 className="mb-2 text-sm font-semibold text-slate-900">Cần xem trước khi duyệt</h2>
+          <h2 className="mb-2 tieu-de text-base font-bold text-slate-900">Cần xem trước khi duyệt</h2>
           <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {can.map(([t, n]) => (
               <li key={t} className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3">

@@ -29,13 +29,13 @@ export default function BangNhanVien({ nv, ss, thang, laAsm, xem }: { nv: NvThan
     <>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         {nhom.length > 1 && (
-          <nav className="flex gap-1.5 overflow-x-auto pb-1" aria-label="Nhóm SS">
+          <nav className="thanh-tab" aria-label="Nhóm SS">
             {[["", "Tất cả nhóm"] as [string, string], ...nhom.map(([m, t]) => [m, `Nhóm ${t}`] as [string, string])].map(([m, t]) => (
               <Link
                 key={m || "tat-ca"}
                 href={url({ ss: m })}
                 aria-current={m === ss ? "page" : undefined}
-                className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${m === ss ? "bg-blue-700 text-white shadow-sm" : "text-slate-600 hover:bg-slate-100"}`}
+                className={`tab ${m === ss ? "dang-chon" : ""}`}
               >
                 {t}
               </Link>

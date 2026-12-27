@@ -175,13 +175,13 @@ export default async function KeHoach2027Page({ searchParams }: { searchParams: 
           </Suspense>
         }
       />
-      <nav className="mb-5 flex gap-1.5 overflow-x-auto pb-1" aria-label="Các phần của kế hoạch">
+      <nav className="thanh-tab mb-5" aria-label="Các phần của kế hoạch">
         {tabs.map((t) => (
           <Link
             key={t.key}
             href={url({ tab: t.key })}
             aria-current={t.key === tab ? "page" : undefined}
-            className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${t.key === tab ? "bg-blue-700 text-white shadow-sm" : "text-slate-600 hover:bg-slate-100"}`}
+            className={`tab ${t.key === tab ? "dang-chon" : ""}`}
           >
             {t.label}
           </Link>

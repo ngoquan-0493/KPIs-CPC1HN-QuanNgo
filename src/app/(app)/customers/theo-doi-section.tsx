@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { ghepTenMa } from "@/lib/display";
 import { Badge, Card, EmptyState, SectionHeading, StatCard } from "@/components/ui";
-import { IconAlert, IconClock, IconUsers } from "@/components/icons";
+import { IconAlert, IconClock, IconRepeat, IconUsers } from "@/components/icons";
 import TheoDoiToggle from "@/components/theo-doi-toggle";
 import { weekBoundsTheoDoi, type MucDoCanhBao } from "@/lib/week-bounds-theo-doi";
 
@@ -203,7 +203,7 @@ export default async function TheoDoiSection({
       </div>
 
       <SectionHeading
-        title="Khách hàng - sản phẩm cần theo dõi"
+        title="Khách hàng - sản phẩm cần theo dõi" icon={<IconRepeat />}
         description={`Theo tháng đánh giá ${thangDanhGiaMoiNhat ?? "—"} · gom theo khách hàng · tuần ${start} – ${end}`}
         count={nhomList.length}
       />

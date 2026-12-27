@@ -22,6 +22,7 @@ import {
 } from "@/lib/kpi-chi-tieu";
 import { ghepTenMa } from "@/lib/display";
 import { Card, Badge, EmptyState, SectionHeading } from "@/components/ui";
+import { IconUsers } from "@/components/icons";
 import CanhBaoXungDot from "@/components/canh-bao-xung-dot";
 
 const inputClass =
@@ -531,7 +532,7 @@ export default function KpiDuyet({
       </div>
 
       <SectionHeading
-        title="Chỉ tiêu KPI theo nhân viên"
+        title="Chỉ tiêu KPI theo nhân viên" icon={<IconUsers />}
         description={`${formatThang(thang)} · ${groupsHienThi.length} nhân viên · ${tongSoDong} dòng (${tongChoDuyet} đang chờ duyệt)`}
       />
 

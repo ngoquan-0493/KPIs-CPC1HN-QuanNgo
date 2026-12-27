@@ -101,7 +101,7 @@ export default function BieuDoNhom({ nv, lienKet }: { nv: NvThang[]; lienKet: Re
           return (
             <Card key={m}>
               <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <h2 className="text-base font-semibold text-slate-900">Nhóm {t}</h2>
+                <h2 className="tieu-de text-lg font-bold text-slate-900">Nhóm {t}</h2>
                 <p className="text-sm tabular-nums text-slate-600">
                   {chon ? (
                     <>Chỉ tiêu {trieuDong(cong(g, dai))} triệu</>

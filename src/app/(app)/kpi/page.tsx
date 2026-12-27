@@ -6,7 +6,7 @@ import MonthSelector from "@/components/month-selector";
 import SsFilter from "@/components/ss-filter";
 import NvFilter from "@/components/nv-filter";
 import { formatVnd } from "@/lib/sales-channel";
-import { ghepTenMa, hienThiKhach } from "@/lib/display";
+import { formatDiem, ghepTenMa, hienThiKhach } from "@/lib/display";
 import { Card, PageHeader, EmptyState, Avatar } from "@/components/ui";
 import { getCurrentEmployee } from "@/lib/current-employee";
 import KpiTabs from "@/components/kpi-tabs";
@@ -474,7 +474,7 @@ export default async function KpiPage({
             <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <Avatar name={name ?? code} />
-                <h2 className="text-sm font-semibold text-slate-900">{ghepTenMa(name, code)}</h2>
+                <h2 className="tieu-de text-base font-bold text-slate-900">{ghepTenMa(name, code)}</h2>
               </div>
             </div>
             {(doanhSoKeDonPMKpi ||
@@ -511,7 +511,7 @@ export default async function KpiPage({
                                 : "bg-slate-100 text-slate-600"
                             }`}
                           >
-                            {doanhSoKeDonPMKpi.diemThucTe}/{doanhSoKeDonPMKpi.diemKeHoach}
+                            {formatDiem(doanhSoKeDonPMKpi.diemThucTe)}/{formatDiem(doanhSoKeDonPMKpi.diemKeHoach)}
                           </span>
                         </td>
                       </tr>
@@ -531,7 +531,7 @@ export default async function KpiPage({
                                 : "bg-slate-100 text-slate-600"
                             }`}
                           >
-                            {doanhSoThauKpi.diemThucTe}/{doanhSoThauKpi.diemKeHoach}
+                            {formatDiem(doanhSoThauKpi.diemThucTe)}/{formatDiem(doanhSoThauKpi.diemKeHoach)}
                           </span>
                         </td>
                       </tr>
@@ -550,7 +550,7 @@ export default async function KpiPage({
                                 : "bg-slate-100 text-slate-600"
                             }`}
                           >
-                            {codeMoi.tongDiemThucTe}/{codeMoi.tongDiemKeHoach}
+                            {formatDiem(codeMoi.tongDiemThucTe)}/{formatDiem(codeMoi.tongDiemKeHoach)}
                           </span>
                         </td>
                       </tr>
@@ -575,7 +575,7 @@ export default async function KpiPage({
                                 : "bg-slate-100 text-slate-600"
                             }`}
                           >
-                            {moiMoiSptt.diemTong}/{moiMoiSptt.tongDiemKeHoach}
+                            {formatDiem(moiMoiSptt.diemTong)}/{formatDiem(moiMoiSptt.tongDiemKeHoach)}
                           </span>
                         </td>
                       </tr>
@@ -600,7 +600,7 @@ export default async function KpiPage({
                                 : "bg-slate-100 text-slate-600"
                             }`}
                           >
-                            {moiMoi.diemTong}/{moiMoi.tongDiemKeHoach}
+                            {formatDiem(moiMoi.diemTong)}/{formatDiem(moiMoi.tongDiemKeHoach)}
                           </span>
                         </td>
                       </tr>
@@ -625,7 +625,7 @@ export default async function KpiPage({
                                 : "bg-slate-100 text-slate-600"
                             }`}
                           >
-                            {duyTriSptt.diemTong}/{duyTriSptt.tongDiemKeHoach}
+                            {formatDiem(duyTriSptt.diemTong)}/{formatDiem(duyTriSptt.tongDiemKeHoach)}
                           </span>
                         </td>
                       </tr>
@@ -650,7 +650,7 @@ export default async function KpiPage({
                                 : "bg-slate-100 text-slate-600"
                             }`}
                           >
-                            {duyTri.diemTong}/{duyTri.tongDiemKeHoach}
+                            {formatDiem(duyTri.diemTong)}/{formatDiem(duyTri.tongDiemKeHoach)}
                           </span>
                         </td>
                       </tr>
@@ -707,7 +707,7 @@ export default async function KpiPage({
                             ? `${(k["Tỉ trọng thực hiện/kế hoạch"] * 100).toFixed(0)}%`
                             : "—"}
                         </td>
-                        <td className="py-2 pr-3 text-slate-700">{k["Điểm KPIs"] ?? "—"}</td>
+                        <td className="py-2 pr-3 text-slate-700">{k["Điểm KPIs"] != null ? formatDiem(k["Điểm KPIs"]) : "—"}</td>
                         <td className="py-2">
                           {k["Chỉ tiêu"] === "Mở mới SPTT" ? (
                             <MoMoiSpttDetail

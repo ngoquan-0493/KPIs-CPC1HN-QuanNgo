@@ -9,7 +9,7 @@ import CustomerProductDetail from "@/components/customer-product-detail";
 import CustomersTabs from "@/components/customers-tabs";
 import TheoDoiSection from "./theo-doi-section";
 import { Card, PageHeader, Badge, EmptyState, StatCard } from "@/components/ui";
-import { IconUsers, IconAlert } from "@/components/icons";
+import { IconAlert, IconBuilding } from "@/components/icons";
 import { Suspense } from "react";
 
 type EmployeeRow = { ma_nhan_vien: string; ten_nhan_vien: string | null; ss: string | null };
@@ -254,7 +254,7 @@ export default async function CustomersPage({
         <StatCard
           label="Tổng số khách hàng"
           value={(dash?.stats.tong_khach ?? 0).toLocaleString("vi-VN")}
-          icon={<IconUsers className="h-5 w-5" />}
+          icon={<IconBuilding />}
           tone="brand"
         />
         <StatCard

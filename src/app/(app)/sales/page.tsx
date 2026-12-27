@@ -5,7 +5,7 @@ import NvFilter from "@/components/nv-filter";
 import { formatVnd } from "@/lib/sales-channel";
 import { ghepTenMa } from "@/lib/display";
 import { Card, PageHeader, SectionHeading, EmptyState, StatCard } from "@/components/ui";
-import { IconWallet, IconReceipt, IconUsers } from "@/components/icons";
+import { IconBuilding, IconMedal, IconMedicine, IconReceipt, IconChartBar, IconWallet } from "@/components/icons";
 
 type EmployeeSsRow = { ma_nhan_vien: string; ten_nhan_vien: string | null; ss: string | null };
 
@@ -27,6 +27,9 @@ type SalesDashboard = {
   top_nv: DashboardNv[];
   top_sp: DashboardSp[];
 };
+
+// Mau vang, bac, dong cho 3 hang dau.
+const HANG = ["bg-[#ffd447] text-[#5c4300]", "bg-[#d5dbe6] text-[#334155]", "bg-[#eec4a0] text-[#6b3410]"];
 
 const CHANNEL_DOT: Record<string, string> = {
   "Kê đơn": "bg-blue-600",
@@ -105,7 +108,7 @@ export default async function SalesPage({
   return (
     <div className="mx-auto max-w-[1600px] p-6 lg:p-8">
       <PageHeader
-        title="Dashboard Doanh số"
+        title="Doanh số"
         description={`Kỳ báo cáo: Tháng ${thang}/${nam}${selectedSs ? ` · Nhóm ${selectedSs}` : ""}${
           selectedNv ? ` · NV ${ghepTenMa(nameByCode.get(selectedNv), selectedNv)}` : ""
         }`}
@@ -140,25 +143,25 @@ export default async function SalesPage({
         <StatCard
           label="Số khách hàng phát sinh"
           value={soKhach.toLocaleString("vi-VN")}
-          icon={<IconUsers className="h-5 w-5" />}
+          icon={<IconBuilding />}
           tone="success"
         />
       </div>
 
       <div className="mb-6">
         <Card>
-          <SectionHeading title="Doanh thu theo kênh bán hàng" />
+          <SectionHeading title="Doanh thu theo kênh bán hàng" icon={<IconChartBar />} />
           <ChannelTable channels={channels} total={tongDoanhThu} />
         </Card>
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card>
-          <SectionHeading title="Top nhân viên theo doanh thu" />
+          <SectionHeading title="Top nhân viên theo doanh thu" icon={<IconMedal />} />
           <BarList items={topNV} max={maxNV} format={formatVnd} />
         </Card>
         <Card>
-          <SectionHeading title="Top sản phẩm theo doanh thu" />
+          <SectionHeading title="Top sản phẩm theo doanh thu" icon={<IconMedicine />} />
           <BarList items={topSP} max={maxSP} format={formatVnd} />
         </Card>
       </div>
@@ -172,6 +175,15 @@ function ChannelTable({ channels, total }: { channels: ChannelStat[]; total: num
   }
   return (
     <div className="overflow-x-auto">
+      {total > 0 && (
+        <div className="mb-4 flex h-5 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
+          {channels
+            .filter((c) => c.revenue > 0)
+            .map((c) => (
+              <div key={c.channel} title={c.channel} className={CHANNEL_DOT[c.channel] ?? "bg-slate-400"} style={{ flexGrow: c.revenue, flexBasis: 0 }} />
+            ))}
+        </div>
+      )}
       <table className="data-table w-full text-left text-sm">
         <thead>
           <tr className="border-b border-slate-200 text-xs text-slate-500">
@@ -251,7 +263,7 @@ function BarList({
     <ul className="space-y-3">
       {items.map(([name, value], i) => (
         <li key={name} className="flex items-center gap-3">
-          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[11px] font-semibold text-slate-500">
+          <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ${HANG[i] ?? "bg-slate-100 text-slate-600"}`}>
             {i + 1}
           </span>
           <div className="min-w-0 flex-1">
@@ -263,7 +275,7 @@ function BarList({
             </div>
             <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
               <div
-                className="h-2 rounded-full bg-gradient-to-r from-blue-700 to-blue-500"
+                className="h-2 rounded-full bg-[var(--muc)]"
                 style={{ width: `${Math.max(4, (value / max) * 100)}%` }}
               />
             </div>

@@ -127,7 +127,7 @@ export default function ThauCapNhat() {
     <Card className="mb-6">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="text-sm font-semibold text-slate-900">Cập nhật báo cáo thầu</h2>
+          <h2 className="tieu-de text-base font-bold text-slate-900">Cập nhật báo cáo thầu</h2>
           <p className="mt-0.5 text-xs text-slate-500">
             Chọn file BC Thầu PS của tháng (.xlsx). Chỉ sheet &quot;Chi tiết…&quot; được đọc, ngay trên máy của bạn. Bản mới thay toàn bộ bản đang có.
           </p>

@@ -115,7 +115,7 @@ export default function ThemDong({ nv }: { nv: Nv[] }) {
   return (
     <Card className="mb-4 w-full">
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-slate-900">Thêm sản phẩm cho khách</h2>
+        <h2 className="tieu-de text-base font-bold text-slate-900">Thêm sản phẩm cho khách</h2>
         <button type="button" onClick={() => setMo(false)} className="cursor-pointer text-sm text-slate-500 hover:text-slate-900">
           Đóng
         </button>

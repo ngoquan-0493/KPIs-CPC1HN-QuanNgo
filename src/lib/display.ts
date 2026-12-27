@@ -25,3 +25,8 @@ export function hienThiKhach(ten: string | null | undefined, ma: string | null |
   if (!t || t === m) return `${m} (chưa có tên khách hàng)`;
   return `${t} (${m})`;
 }
+
+/** Diem KPI chi de hien thi: toi da 2 chu so le (109,09). Khong dung de tinh toan. */
+export function formatDiem(n: number): string {
+  return n.toLocaleString("vi-VN", { maximumFractionDigits: 2 });
+}

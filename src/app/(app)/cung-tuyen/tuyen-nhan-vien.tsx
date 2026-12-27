@@ -188,7 +188,7 @@ export default function TuyenNhanVien({ tuan, nv, quanLy, ngayDau }: { tuan: str
       <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-lg font-semibold text-slate-900">{nv.ten}</h2>
+            <h2 className="tieu-de text-xl font-bold text-slate-900">{nv.ten}</h2>
             <Badge tone={tt.tone}>{tt.ten}</Badge>
           </div>
           <p className="mt-1 text-sm text-slate-600">

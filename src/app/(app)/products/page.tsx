@@ -8,7 +8,7 @@ import NvFilter from "@/components/nv-filter";
 import { formatVnd, formatQty } from "@/lib/sales-channel";
 import { ghepTenMa } from "@/lib/display";
 import { Card, PageHeader, SectionHeading, EmptyState, StatCard, Badge } from "@/components/ui";
-import { IconWallet, IconUsers, IconAlert, IconCheck } from "@/components/icons";
+import { IconAlert, IconCalendar, IconChartBar, IconCheck, IconMap, IconMedal, IconRepeat, IconUsers, IconWallet } from "@/components/icons";
 
 // Trang tong hop chi so theo TUNG san pham (khac voi trang Doanh so, tong hop
 // theo NV/kenh).
@@ -347,7 +347,7 @@ export default async function ProductsPage({
       <div className="mb-6">
         <Card>
           <SectionHeading
-            title="Sản lượng theo tháng"
+            title="Sản lượng theo tháng" icon={<IconCalendar />}
             description={
               yoyPct != null
                 ? `${monthLabelOf(lastClosed.y, lastClosed.m0)}: ${formatQty(lastClosedValue, displayUnit)} · ${
@@ -362,7 +362,7 @@ export default async function ProductsPage({
 
       <div className="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card>
-          <SectionHeading title="Khách hàng sản lượng cao nhất" count={topKhach.length} />
+          <SectionHeading title="Khách hàng sản lượng cao nhất" icon={<IconMedal />} count={topKhach.length} />
           <BarList
             items={topKhach.map((c) => [ghepTenMa(c.ten_khach, c.ma_khach), c.so_luong_ky] as [string, number])}
             max={maxKhach}
@@ -370,7 +370,7 @@ export default async function ProductsPage({
           />
         </Card>
         <Card>
-          <SectionHeading title="Tỉnh sản lượng cao nhất" count={topTinh.length} />
+          <SectionHeading title="Tỉnh sản lượng cao nhất" icon={<IconMap />} count={topTinh.length} />
           <BarList items={topTinh} max={maxTinh} format={(n) => formatQty(n, displayUnit)} />
         </Card>
       </div>
@@ -378,7 +378,7 @@ export default async function ProductsPage({
       <div className="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card>
           <SectionHeading
-            title="Khách hàng tăng trưởng"
+            title="Khách hàng tăng trưởng" icon={<IconChartBar />}
             description="Tổng 3 tháng gần nhất (đã đóng sổ) so với 3 tháng liền trước"
             count={tangTruong.length}
           />
@@ -386,7 +386,7 @@ export default async function ProductsPage({
         </Card>
         <Card>
           <SectionHeading
-            title="Khách hàng giảm sút"
+            title="Khách hàng giảm sút" icon={<IconAlert />}
             description="Tổng 3 tháng gần nhất (đã đóng sổ) so với 3 tháng liền trước"
             count={giam.length}
           />
@@ -397,7 +397,7 @@ export default async function ProductsPage({
       <Card padding="p-0">
         <div className="p-5 pb-0">
           <SectionHeading
-            title="Khách hàng bị bỏ quên, không lặp đơn"
+            title="Khách hàng bị bỏ quên, không lặp đơn" icon={<IconRepeat />}
             description={`Có mua từ ${windowLabel} đến nay nhưng không đạt ≥2 đơn / 4 tháng gần nhất${
               khachBoQuen.length > MAX_BO_QUEN ? ` · hiển thị ${MAX_BO_QUEN} đầu tiên` : ""
             }`}

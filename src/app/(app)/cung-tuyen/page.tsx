@@ -90,9 +90,9 @@ export default async function CungTuyenPage({ searchParams }: { searchParams: Pr
   return khung(
     <>
       {nhom.length > 1 && (
-        <nav className="mb-4 flex gap-1.5 overflow-x-auto pb-1" aria-label="Nhóm SS">
+        <nav className="thanh-tab mb-4" aria-label="Nhóm SS">
           {nhom.map(([m, t]) => (
-            <Link key={m} href={url({ ss: m })} aria-current={m === ss ? "page" : undefined} className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${m === ss ? "bg-blue-700 text-white shadow-sm" : "text-slate-600 hover:bg-slate-100"}`}>
+            <Link key={m} href={url({ ss: m })} aria-current={m === ss ? "page" : undefined} className={`tab ${m === ss ? "dang-chon" : ""}`}>
               Nhóm {t}
             </Link>
           ))}

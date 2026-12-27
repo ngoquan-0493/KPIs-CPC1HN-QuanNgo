@@ -4,7 +4,7 @@ import SsFilter from "@/components/ss-filter";
 import { formatVnd } from "@/lib/sales-channel";
 import { ghepTenMa } from "@/lib/display";
 import { Card, PageHeader, EmptyState, Badge, StatCard, SectionHeading } from "@/components/ui";
-import { IconWallet, IconTarget, IconClock, IconChartBar } from "@/components/icons";
+import { IconChartBar, IconClock, IconCoins, IconTarget } from "@/components/icons";
 
 // Ket qua tra ve tu RPC fn_luong_thuong_thang(p_thang) (Postgres function,
 // SECURITY INVOKER) - xem migration "add_luong_thuong_module". Ham nay tu
@@ -208,7 +208,7 @@ export default async function LuongThuongPage({
             <StatCard
               label="Tổng lương cứng thực nhận"
               value={formatVnd(tongLuongCung)}
-              icon={<IconWallet className="h-5 w-5" />}
+              icon={<IconCoins />}
               tone="brand"
             />
             <StatCard
@@ -232,7 +232,7 @@ export default async function LuongThuongPage({
             <StatCard
               label="Tổng thu nhập ước tính"
               value={formatVnd(tongThuNhap)}
-              icon={<IconWallet className="h-5 w-5" />}
+              icon={<IconCoins />}
               tone="info"
               hint={
                 soThieuDoanhSo > 0

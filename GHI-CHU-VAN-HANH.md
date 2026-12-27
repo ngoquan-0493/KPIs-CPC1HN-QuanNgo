@@ -1025,3 +1025,10 @@ không), sau đó nhờ user xoá thư mục `_to_delete` khi xong việc. Các 
   trong Supabase vẫn đúng như vậy. So theo nội dung kế hoạch, không so `updated_at` (luồng chấm điểm n8n cập nhật cột này hằng ngày).
   Các hàm trả về `{ error, xungDot }` thay vì throw, vì Next.js production che nội dung lỗi bị throw.
 - Chẩn đoán đầy đủ và các việc chưa làm: project doc `claude/chan-doan-toc-do-web-27.12.md`.
+
+## Giao diện mới (27/12/2026)
+
+- Tên mục, nhóm menu, icon, màu của từng trang: chỉ sửa ở `src/lib/muc.ts`. `KhungMuc` đặt màu của mục vào biến CSS `--muc`; đầu trang, tab (`.thanh-tab`, `.tab`, `.dang-chon`), tiêu đề khối và đầu bảng (`.data-table`) đều lấy từ biến này.
+- Thêm trang mới: thêm 1 dòng trong `src/lib/muc.ts` và 1 tranh trong `src/components/tranh-muc.tsx` (thiếu tranh thì hiện tranh Doanh số).
+- Dùng `PageHeader`, `SectionHeading` (có `icon`), `StatCard`, `EmptyState` từ `src/components/ui.tsx`, không tự vẽ đầu trang riêng.
+- Màu xanh dương của nút bấm và màu trạng thái (đỏ, vàng, xanh lá) giữ nguyên nghĩa, không đổi theo mục.
