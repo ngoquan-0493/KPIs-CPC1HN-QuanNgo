@@ -1026,12 +1026,13 @@ không), sau đó nhờ user xoá thư mục `_to_delete` khi xong việc. Các 
   Các hàm trả về `{ error, xungDot }` thay vì throw, vì Next.js production che nội dung lỗi bị throw.
 - Chẩn đoán đầy đủ và các việc chưa làm: project doc `claude/chan-doan-toc-do-web-27.12.md`.
 
-## Giao diện mới (27/12/2026)
+## Giao diện: menu ngang, màu xanh dược (Quân chốt 29/12/2026)
 
-- Tên mục, nhóm menu, icon, màu của từng trang: chỉ sửa ở `src/lib/muc.ts`. `KhungMuc` đặt màu của mục vào biến CSS `--muc`; đầu trang, tab (`.thanh-tab`, `.tab`, `.dang-chon`), tiêu đề khối và đầu bảng (`.data-table`) đều lấy từ biến này.
-- Thêm trang mới: thêm 1 dòng trong `src/lib/muc.ts` và 1 tranh trong `src/components/tranh-muc.tsx` (thiếu tranh thì hiện tranh Doanh số).
-- Dùng `PageHeader`, `SectionHeading` (có `icon`), `StatCard`, `EmptyState` từ `src/components/ui.tsx`, không tự vẽ đầu trang riêng.
-- Màu xanh dương của nút bấm và màu trạng thái (đỏ, vàng, xanh lá) giữ nguyên nghĩa, không đổi theo mục.
+- Màu: một màu chủ đạo xanh dược `--muc` ở đầu `src/app/globals.css`. Khối `@theme` cùng tệp đổi bảng màu Tailwind, nên class `bg-blue-700` ra màu xanh dược; không tự thêm mã màu mới. Đỏ, vàng, xanh lá chỉ để báo trạng thái.
+- Menu: `src/components/thanh-menu.tsx` + `nav-links.tsx`. Từ 1280px là menu ngang (từ 1440px có icon), nhỏ hơn thì thanh menu ở đáy màn hình. Tên mục, icon, thứ tự: sửa ở `src/lib/muc.ts`.
+- Cỡ chữ: nội dung bảng `text-sm` 14px, chữ phụ và đầu bảng `text-xs` 13px, màn hình từ 1700px tự lên 15px và 14px. Không dùng cỡ nhỏ hơn 13px trong nội dung trang.
+- Bảng: số căn phải và có `tabular-nums` (tự không xuống dòng); ngày dùng `formatNgay` (dd/mm/yyyy). Bảng nhiều cột thêm class `co-dinh`: giữ cột đầu khi kéo ngang, tên cột tự xuống dòng khi thiếu chỗ.
+- Khung trang: `mx-auto max-w-[1760px] p-4 sm:p-6`. Dùng `PageHeader`, `SectionHeading`, `StatCard`, `Badge`, `EmptyState` từ `src/components/ui.tsx` và `.thanh-tab`, `.tab`, `.dang-chon` cho tab.
 
 ## 21. Gộp mục KPI vào Kế hoạch tháng (27/12/2026)
 

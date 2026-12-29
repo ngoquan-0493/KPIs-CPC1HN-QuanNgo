@@ -1,5 +1,5 @@
-// Danh sach cac muc cua web: ten, nhom, icon va MAU RIENG cua tung muc.
-// Menu, dau trang, tab va tieu de khoi deu lay mau tu day. Muon doi mau hoac doi thu tu thi chi sua file nay.
+// Danh sach cac muc cua web: ten, nhom, icon. Doi ten, icon hoac thu tu thi chi sua file nay.
+// Tu 29/12/2026 ca web dung 1 mau chu dao (globals.css), khong con mau rieng cho tung muc.
 import type { ComponentType, SVGProps } from "react";
 import {
   IconBuilding,
@@ -18,41 +18,37 @@ export type Muc = {
   href: string;
   label: string;
   icon: ComponentType<SVGProps<SVGSVGElement>>;
-  /** Mau dam: nen dau trang, tab dang chon (chu trang doc ro tren mau nay). */
-  mau: string;
-  /** Mau sang: o icon tren menu nen toi. */
-  sang: string;
 };
 
 export const NHOM_MUC: { ten: string; muc: Muc[] }[] = [
   {
     ten: "Kết quả",
     muc: [
-      { href: "/sales", label: "Doanh số", icon: IconChartBar, mau: "#1d4ed8", sang: "#60a5fa" },
-      { href: "/luong-thuong", label: "Lương - Thưởng", icon: IconCoins, mau: "#4d6b0f", sang: "#bef264" },
+      { href: "/sales", label: "Doanh số", icon: IconChartBar },
+      { href: "/luong-thuong", label: "Lương - Thưởng", icon: IconCoins },
     ],
   },
   {
     ten: "Kế hoạch",
     muc: [
-      { href: "/ke-hoach-thang", label: "Kế hoạch tháng", icon: IconCalendar, mau: "#a34a07", sang: "#fbbf24" },
-      { href: "/cung-tuyen", label: "Cung tuyến", icon: IconRoute, mau: "#15753a", sang: "#4ade80" },
-      { href: "/ke-hoach-2027", label: "Kế hoạch 2027", icon: IconSummit, mau: "#4338ca", sang: "#a5b4fc" },
+      { href: "/ke-hoach-thang", label: "Kế hoạch tháng", icon: IconCalendar },
+      { href: "/cung-tuyen", label: "Cung tuyến", icon: IconRoute },
+      { href: "/ke-hoach-2027", label: "Kế hoạch 2027", icon: IconSummit },
     ],
   },
   {
     ten: "Thị trường",
     muc: [
-      { href: "/customers", label: "Khách hàng", icon: IconBuilding, mau: "#0f6f69", sang: "#2dd4bf" },
-      { href: "/products", label: "Sản phẩm", icon: IconMedicine, mau: "#7c3aed", sang: "#c4b5fd" },
-      { href: "/thau", label: "Thầu", icon: IconStamp, mau: "#b0350f", sang: "#fb923c" },
+      { href: "/customers", label: "Khách hàng", icon: IconBuilding },
+      { href: "/products", label: "Sản phẩm", icon: IconMedicine },
+      { href: "/thau", label: "Thầu", icon: IconStamp },
     ],
   },
   {
     ten: "Hỗ trợ",
     muc: [
-      { href: "/ai-review", label: "Đề xuất AI", icon: IconRobot, mau: "#a21caf", sang: "#e879f9" },
-      { href: "/team", label: "Đội nhóm", icon: IconUsers, mau: "#0369a1", sang: "#38bdf8" },
+      { href: "/ai-review", label: "Đề xuất AI", icon: IconRobot },
+      { href: "/team", label: "Đội nhóm", icon: IconUsers },
     ],
   },
 ];

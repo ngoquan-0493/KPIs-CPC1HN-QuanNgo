@@ -151,7 +151,7 @@ export default function MucTieuDieuKhien({
                 onClick={() =>
                   xacNhan === "chot" ? chay(() => chotMucTieuQuy({ nam: cfg.nam, quy: cfg.quy })) : setXacNhan("chot")
                 }
-                className={`${btn} bg-emerald-600 text-white hover:bg-emerald-700`}
+                className={`${btn} bg-blue-700 text-white hover:bg-blue-800`}
               >
                 {xacNhan === "chot" ? "Bấm lần nữa để chốt" : "Chốt mục tiêu"}
               </button>

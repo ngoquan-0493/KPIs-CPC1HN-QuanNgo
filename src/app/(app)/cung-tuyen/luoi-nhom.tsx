@@ -10,7 +10,7 @@ import { duyetTuyen, xepThang } from "./actions";
 import ChuThich from "./chu-thich";
 
 const NUT = "cursor-pointer rounded-xl px-3.5 py-2 text-sm font-medium disabled:cursor-default disabled:opacity-50";
-const nenO = (v: number) => (v >= 30e6 ? "bg-blue-200" : v >= 10e6 ? "bg-blue-100" : "bg-slate-50");
+const nenO = (v: number) => (v >= 30e6 ? "bg-blue-100" : v >= 10e6 ? "bg-blue-50" : "bg-slate-50");
 
 export default function LuoiNhom({ tuan, nv, lienKet }: { tuan: string; nv: NvTuyen[]; lienKet: Record<string, string> }) {
   const router = useRouter();
@@ -103,8 +103,8 @@ export default function LuoiNhom({ tuan, nv, lienKet }: { tuan: string; nv: NvTu
       </div>
       <Card padding="p-0" className="overflow-hidden">
         <div className="overflow-x-auto p-4">
-          <div className="min-w-[980px] space-y-2">
-            <div className="grid grid-cols-[170px_repeat(6,minmax(0,1fr))] gap-2 text-sm font-semibold text-slate-700">
+          <div className="min-w-[1080px] space-y-2">
+            <div className="grid grid-cols-[190px_repeat(6,minmax(0,1fr))] gap-2 text-sm font-semibold text-slate-700">
               <span />
               {ngay.map((d) => (
                 <span key={d.ngay} className="px-2.5">
@@ -115,7 +115,7 @@ export default function LuoiNhom({ tuan, nv, lienKet }: { tuan: string; nv: NvTu
             {hang.map((n) => {
               const co = n.ghe.filter((g) => g.ngay).length;
               return (
-                <div key={n.ma} className="grid grid-cols-[170px_repeat(6,minmax(0,1fr))] gap-2">
+                <div key={n.ma} className="grid grid-cols-[190px_repeat(6,minmax(0,1fr))] gap-2">
                   <div className="flex flex-col justify-center gap-1 py-2 pr-2">
                     <Link href={lienKet[n.ma]} className="text-sm font-semibold text-blue-700 hover:underline">
                       {n.ten}
@@ -132,7 +132,7 @@ export default function LuoiNhom({ tuan, nv, lienKet }: { tuan: string; nv: NvTu
                     const url = `${lienKet[n.ma]}&ngay=${d.ngay}`;
                     if (!ds.length)
                       return (
-                        <Link key={d.ngay} href={url} className="grid min-h-28 place-items-center rounded-xl border border-dashed border-amber-500 bg-amber-50 p-2 text-center text-sm font-medium text-amber-800 hover:bg-amber-100">
+                        <Link key={d.ngay} href={url} className="grid min-h-28 place-items-center rounded-xl border border-dashed border-slate-300 p-2 text-center text-sm font-medium text-slate-500 hover:border-blue-500 hover:text-blue-700">
                           <span>
                             Trống
                             <span className="block text-xs font-normal">thêm mở mới</span>
@@ -168,8 +168,8 @@ export default function LuoiNhom({ tuan, nv, lienKet }: { tuan: string; nv: NvTu
           <h2 className="mb-2 tieu-de text-base font-bold text-slate-900">Cần xem trước khi duyệt</h2>
           <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {can.map(([t, n]) => (
-              <li key={t} className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3">
-                <p className="text-sm font-semibold text-amber-800">{t}</p>
+              <li key={t} className="rounded-xl border border-slate-200 bg-white px-4 py-3">
+                <p className="text-sm font-semibold text-slate-900">{t}</p>
                 <p className="mt-0.5 text-sm text-slate-700">{n}</p>
               </li>
             ))}

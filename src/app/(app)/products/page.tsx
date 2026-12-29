@@ -6,7 +6,7 @@ import ProductSelector from "@/components/product-selector";
 import SsFilter from "@/components/ss-filter";
 import NvFilter from "@/components/nv-filter";
 import { formatVnd, formatQty } from "@/lib/sales-channel";
-import { ghepTenMa } from "@/lib/display";
+import { formatNgay, ghepTenMa } from "@/lib/display";
 import { Card, PageHeader, SectionHeading, EmptyState, StatCard, Badge } from "@/components/ui";
 import { IconAlert, IconCalendar, IconChartBar, IconCheck, IconMap, IconMedal, IconRepeat, IconUsers, IconWallet } from "@/components/icons";
 
@@ -168,7 +168,7 @@ export default async function ProductsPage({
 
   if (!selectedProduct) {
     return (
-      <div className="mx-auto max-w-[1600px] p-6 lg:p-8">
+      <div className="mx-auto max-w-[1760px] p-4 sm:p-6">
         <PageHeader title="Sản phẩm" description="Chưa có dữ liệu sản phẩm nào." />
         {prodRes.error ? (
           <p className="mb-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">
@@ -293,7 +293,7 @@ export default async function ProductsPage({
   const windowLabel = `T${WINDOW_START_MONTH0 + 1}/${WINDOW_START_YEAR}`;
 
   return (
-    <div className="mx-auto max-w-[1600px] p-6 lg:p-8">
+    <div className="mx-auto max-w-[1760px] p-4 sm:p-6">
       <PageHeader
         title="Sản phẩm"
         description={`${selectedProduct} · Từ ${windowLabel} đến nay · Nhóm ASM Ngô Hồng Quân${
@@ -417,8 +417,8 @@ export default async function ProductsPage({
                   <th className="py-2 pr-3 font-medium">Tỉnh</th>
                   <th className="py-2 pr-3 font-medium">NV phụ trách gần nhất</th>
                   <th className="py-2 pr-3 font-medium">Mua gần nhất</th>
-                  <th className="py-2 pr-3 font-medium">Số đơn / 4 tháng</th>
-                  <th className="py-2 font-medium">Sản lượng (từ {windowLabel})</th>
+                  <th className="py-2 pr-6 text-right font-medium">Số đơn / 4 tháng</th>
+                  <th className="py-2 text-right font-medium">Sản lượng (từ {windowLabel})</th>
                 </tr>
               </thead>
               <tbody>
@@ -429,9 +429,9 @@ export default async function ProductsPage({
                     <td className="py-2.5 pr-3 text-slate-700">
                       {c.ma_nhan_vien ? ghepTenMa(c.ten_nhan_vien, c.ma_nhan_vien) : "—"}
                     </td>
-                    <td className="py-2.5 pr-3 text-slate-700">{c.ngay_gan_nhat}</td>
-                    <td className="py-2.5 pr-3 tabular-nums text-slate-700">{c.orders_in_4mo}</td>
-                    <td className="py-2.5 tabular-nums text-slate-700">{formatQty(c.so_luong_ky, displayUnit)}</td>
+                    <td className="py-2.5 pr-3 tabular-nums text-slate-700">{formatNgay(c.ngay_gan_nhat)}</td>
+                    <td className="py-2.5 pr-6 text-right tabular-nums text-slate-700">{c.orders_in_4mo}</td>
+                    <td className="py-2.5 text-right tabular-nums text-slate-700">{formatQty(c.so_luong_ky, displayUnit)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -459,7 +459,7 @@ function BarList({
     <ul className="space-y-3">
       {items.map(([name, value], i) => (
         <li key={name} className="flex items-center gap-3">
-          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[11px] font-semibold text-slate-500">
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-slate-500">
             {i + 1}
           </span>
           <div className="min-w-0 flex-1">
@@ -469,7 +469,7 @@ function BarList({
             </div>
             <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
               <div
-                className="h-2 rounded-full bg-gradient-to-r from-blue-700 to-blue-500"
+                className="h-2 rounded-full bg-blue-700"
                 style={{ width: `${Math.max(4, (value / max) * 100)}%` }}
               />
             </div>
@@ -526,7 +526,7 @@ function MonthlyChart({
     <div>
       <div className="mb-4 flex items-center gap-4 text-xs text-slate-500">
         <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-sm bg-gradient-to-t from-blue-800 to-blue-500" /> Sản lượng
+          <span className="h-2.5 w-2.5 rounded-sm bg-blue-700" /> Sản lượng
         </span>
         <span className="flex items-center gap-1.5">
           <span className="h-2.5 w-2.5 rounded-sm bg-slate-300" /> Cùng kỳ năm trước
@@ -551,17 +551,17 @@ function MonthlyChart({
                   title={`Cùng kỳ năm trước: ${formatQty(d.compareValue, unit)}`}
                 />
                 <div
-                  className="w-3.5 rounded-t bg-gradient-to-t from-blue-800 to-blue-500"
+                  className="w-3.5 rounded-t bg-blue-700"
                   style={{ height: Math.max(2, Math.round((d.value / max) * CHART_HEIGHT)) }}
                   title={`${d.label}: ${formatQty(d.value, unit)}`}
                 />
               </div>
-              <span className="whitespace-nowrap text-[10px] text-slate-400">{d.label}</span>
+              <span className="whitespace-nowrap text-xs text-slate-400">{d.label}</span>
             </div>
           ))}
         </div>
       </div>
-      <p className="mt-1 text-[11px] text-slate-400">* Tháng gần nhất có thể chưa đầy đủ dữ liệu (đang chạy).</p>
+      <p className="mt-1 text-xs text-slate-400">* Tháng gần nhất có thể chưa đầy đủ dữ liệu (đang chạy).</p>
     </div>
   );
 }

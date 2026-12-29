@@ -7,7 +7,7 @@ import { PageHeader } from "@/components/ui";
 
 export default function AppLoading() {
   return (
-    <div className="mx-auto max-w-[1600px] p-6 lg:p-8">
+    <div className="mx-auto max-w-[1760px] p-4 sm:p-6">
       <PageHeader description="Đang tải số liệu…" />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">

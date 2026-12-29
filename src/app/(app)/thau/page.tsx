@@ -289,7 +289,7 @@ export default async function ThauPage({
   const soLoiCheck = queueRows.filter((q) => q.trang_thai === "loi").length;
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-[1760px] p-4 sm:p-6">
       <PageHeader
         title="Thầu"
         description={`Tiến độ thực hiện hợp đồng trúng thầu${
@@ -398,15 +398,15 @@ export default async function ThauPage({
               <Badge tone="success">{soDaCheck} đã check</Badge>
               {soLoiCheck > 0 && <Badge tone="danger">{soLoiCheck} lỗi tra cứu</Badge>}
             </div>
-            <div className="-mx-2 overflow-x-auto">
+            <div className="overflow-x-auto">
               <table className="w-full min-w-[1080px] text-sm">
                 <thead>
                   <tr className="border-b border-slate-200 text-left text-xs font-semibold text-slate-500">
                     <th className="px-2 py-2">Số TBMT</th>
-                    <th className="px-2 py-2">Gói thầu</th>
+                    <th className="min-w-64 px-2 py-2">Gói thầu</th>
                     <th className="px-2 py-2">Đóng thầu</th>
                     <th className="px-2 py-2">Trạng thái</th>
-                    <th className="px-2 py-2 w-[380px]">Sản phẩm khớp</th>
+                    <th className="w-[34%] px-2 py-2">Sản phẩm khớp</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -418,20 +418,20 @@ export default async function ThauPage({
                     const sanPham = Array.isArray(q.san_pham_doi_chieu) ? q.san_pham_doi_chieu : [];
                     return (
                       <tr key={q.id} className="border-b border-slate-100 last:border-0 align-top">
-                        <td className="px-2 py-2 font-mono text-xs text-slate-600">{q.so_tbmt}</td>
+                        <td className="px-2 py-2 whitespace-nowrap text-slate-700 tabular-nums">{q.so_tbmt}</td>
                         <td className="px-2 py-2">
                           <p className="font-medium text-slate-800">{q.ten_goi_thau ?? "—"}</p>
                           <p className="text-xs text-slate-400">
                             {q.chu_dau_tu ?? "—"} · {q.dia_diem ?? "—"}
                           </p>
                         </td>
-                        <td className="px-2 py-2 text-xs text-slate-600">
+                        <td className="px-2 py-2 whitespace-nowrap text-slate-700">
                           {q.thoi_diem_dong_thau ?? "—"}
                         </td>
                         <td className="px-2 py-2">
                           <Badge tone={tt.tone}>{tt.label}</Badge>
                           {q.trang_thai === "loi" && q.ghi_chu && (
-                            <p className="mt-1 max-w-[220px] text-[11px] text-red-500">{q.ghi_chu}</p>
+                            <p className="mt-1 max-w-[220px] text-xs text-red-500">{q.ghi_chu}</p>
                           )}
                         </td>
                         <td className="px-2 py-2">
@@ -448,7 +448,7 @@ export default async function ThauPage({
                                   >
                                     <Badge tone="brand">{tenSanPham(sp)}</Badge>
                                     {chiTiet.length > 0 && (
-                                      <dl className="mt-1 grid grid-cols-2 gap-x-2 gap-y-0.5 text-[11px] text-slate-500">
+                                      <dl className="mt-1 grid grid-cols-2 gap-x-2 gap-y-0.5 text-xs text-slate-500">
                                         {chiTiet.map((c) => (
                                           <div key={c.nhan} className="contents">
                                             <dt className="text-slate-400">{c.nhan}</dt>
@@ -472,7 +472,7 @@ export default async function ThauPage({
             {queueRows.some(
               (q) => Array.isArray(q.san_pham_doi_chieu) && q.san_pham_doi_chieu.some((sp) => typeof sp !== "string" && chiTietSanPham(sp).length === 0),
             ) && (
-              <p className="mt-2 text-[11px] text-slate-400">
+              <p className="mt-2 text-xs text-slate-400">
                 Một số sản phẩm khớp chưa có chi tiết hoạt chất/nồng độ/giá — do hồ sơ mời thầu không
                 công khai (thường ở Chương V dạng file nén không đọc được) hoặc là kết quả từ trước
                 25/9/2026, trước khi module trích xuất thêm chi tiết.
@@ -491,11 +491,11 @@ export default async function ThauPage({
         {sapHetHan.length === 0 ? (
           <EmptyState>Không có hợp đồng nào sắp hết hạn trong 90 ngày tới.</EmptyState>
         ) : (
-          <div className="-mx-2 overflow-x-auto">
+          <div className="overflow-x-auto">
             <table className="w-full min-w-[820px] text-sm">
               <thead>
                 <tr className="border-b border-slate-200 text-left text-xs font-semibold text-slate-500">
-                  <th className="px-2 py-2">Khách hàng</th>
+                  <th className="min-w-64 px-2 py-2">Khách hàng</th>
                   <th className="px-2 py-2">Số HĐ</th>
                   <th className="px-2 py-2 text-right">Hết hiệu lực</th>
                   <th className="px-2 py-2 text-right">Còn lại</th>
@@ -514,10 +514,10 @@ export default async function ThauPage({
                           {h.ma_khach} · {h.tinh}
                         </p>
                       </td>
-                      <td className="px-2 py-2 text-xs text-slate-600">
+                      <td className="px-2 py-2 whitespace-nowrap text-slate-700">
                         <ThauMatHang hopDongId={h.id} soHd={h.so_hd} tenKhach={h.ten_khach} nhan={h.so_hd} />
                       </td>
-                      <td className="px-2 py-2 text-right text-xs text-slate-600">
+                      <td className="px-2 py-2 text-right whitespace-nowrap text-slate-700 tabular-nums">
                         {formatNgay(h.ngay_het_hieu_luc)}
                       </td>
                       <td className="px-2 py-2 text-right">
@@ -549,11 +549,11 @@ export default async function ThauPage({
         {topHopDong.length === 0 ? (
           <EmptyState>Không có hợp đồng nào khớp bộ lọc.</EmptyState>
         ) : (
-          <div className="-mx-2 overflow-x-auto">
+          <div className="overflow-x-auto">
             <table className="w-full min-w-[980px] text-sm">
               <thead>
                 <tr className="border-b border-slate-200 text-left text-xs font-semibold text-slate-500">
-                  <th className="px-2 py-2">Khách hàng</th>
+                  <th className="min-w-64 px-2 py-2">Khách hàng</th>
                   <th className="px-2 py-2">Số HĐ</th>
                   <th className="px-2 py-2">Trạng thái</th>
                   <th className="px-2 py-2 text-right">Trúng thầu</th>
@@ -577,9 +577,9 @@ export default async function ThauPage({
                           )}
                         </p>
                       </td>
-                      <td className="px-2 py-2 text-xs text-slate-600">
+                      <td className="px-2 py-2 whitespace-nowrap text-slate-700">
                         {h.so_hd}
-                        <p className="text-[11px] text-slate-400">
+                        <p className="text-xs text-slate-400">
                           hết HL {formatNgay(h.ngay_het_hieu_luc)}
                         </p>
                       </td>
@@ -601,14 +601,14 @@ export default async function ThauPage({
                       </td>
                       <td className="px-2 py-2 text-right tabular-nums">
                         <span className="text-slate-700">{formatTien(h.gt_thuc_hien)}</span>
-                        <p className="text-[11px]">
+                        <p className="text-xs">
                           <Badge tone={tonePhanTram(pct)}>{pct.toFixed(0)}%</Badge>
                         </p>
                       </td>
                       <td className="px-2 py-2 text-right font-semibold tabular-nums text-slate-900">
                         {formatTien(h.gt_con_lai)}
                       </td>
-                      <td className="px-2 py-2 text-right text-xs text-slate-600">
+                      <td className="px-2 py-2 text-right whitespace-nowrap text-slate-700 tabular-nums">
                         <ThauMatHang hopDongId={h.id} soHd={h.so_hd} tenKhach={h.ten_khach} nhan={`${h.so_mat_hang} mặt hàng`} />
                         {h.so_chua_giao > 0 && (
                           <span className="text-amber-600"> · {h.so_chua_giao} chưa giao</span>
@@ -641,11 +641,11 @@ export default async function ThauPage({
         {topSanPham.length === 0 ? (
           <EmptyState>Không có dữ liệu mặt hàng.</EmptyState>
         ) : (
-          <div className="-mx-2 overflow-x-auto">
+          <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] text-sm">
               <thead>
                 <tr className="border-b border-slate-200 text-left text-xs font-semibold text-slate-500">
-                  <th className="px-2 py-2">Sản phẩm</th>
+                  <th className="min-w-64 px-2 py-2">Sản phẩm</th>
                   <th className="px-2 py-2">Nhóm</th>
                   <th className="px-2 py-2 text-right">Số HĐ</th>
                   <th className="px-2 py-2 text-right">SL còn lại</th>
@@ -663,7 +663,7 @@ export default async function ThauPage({
                         </Badge>
                       )}
                     </td>
-                    <td className="px-2 py-2 text-xs text-slate-500">{p.nhom_sp}</td>
+                    <td className="px-2 py-2 text-slate-600">{p.nhom_sp}</td>
                     <td className="px-2 py-2 text-right tabular-nums text-slate-600">{p.so_hd}</td>
                     <td className="px-2 py-2 text-right tabular-nums text-slate-700">
                       {formatSl(p.sl_con_lai)}

@@ -1,12 +1,8 @@
-import { cookies } from "next/headers";
 import { getCurrentEmployee } from "@/lib/current-employee";
 import SignOutButton from "@/components/sign-out-button";
 import { DieuHuongProvider } from "@/components/dieu-huong";
+import ThanhMenu from "@/components/thanh-menu";
 import NavLinks from "@/components/nav-links";
-import AppSidebar from "@/components/app-sidebar";
-import { Avatar } from "@/components/ui";
-import { KhungMuc } from "@/components/khung-muc";
-import { Logo } from "@/components/logo";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const employee = await getCurrentEmployee();
@@ -23,7 +19,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             &quot;Danh sach nhan vien&quot;. Liên hệ quản trị viên để cập nhật.
           </p>
           <div className="mt-4">
-            <SignOutButton />
+            <SignOutButton day />
           </div>
         </div>
       </div>
@@ -31,40 +27,17 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   }
 
   const employeeName = employee["Tên nhân viên"] ?? "Người dùng";
-  const sidebarCollapsed = (await cookies()).get("sidebar_collapsed")?.value === "1";
 
   return (
-    <div className="flex min-h-screen flex-col lg:flex-row">
-      {/* Sidebar desktop - an hoan toan tren man hinh nho hon lg (dien thoai/
-          tablet doc), thay bang top bar + bottom nav ben duoi. */}
-      <AppSidebar
-        employeeName={employeeName}
-        viTri={employee["Vị trí"]}
-        initialCollapsed={sidebarCollapsed}
-      />
-
-      {/* Top bar dien thoai - thay the phan header/avatar cua sidebar khi
-          sidebar bi an. */}
-      <header className="sticky top-0 z-30 flex items-center justify-between gap-3 bg-[var(--nen-menu)] px-4 py-2.5 lg:hidden">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <Logo className="h-9 w-9" />
-          <p className="tieu-de truncate text-base font-bold text-white">Bán hàng &amp; KPI</p>
-        </div>
-        <div className="flex shrink-0 items-center gap-1.5">
-          <Avatar name={employeeName} className="h-8 w-8" />
-          <SignOutButton compact nenToi />
-        </div>
-      </header>
-
-      {/* pb-20: chua khong gian cho bottom nav co dinh tren dien thoai, tranh
-          che noi dung cuoi trang. */}
-      <main className="min-w-0 flex-1 overflow-x-hidden pb-20 lg:pb-0">
+    <div className="flex min-h-screen flex-col">
+      <ThanhMenu employeeName={employeeName} viTri={employee["Vị trí"]} />
+      {/* pb-20: chua cho thanh menu day man hinh khi nho hon xl. */}
+      <main className="min-w-0 flex-1 overflow-x-clip pb-20 xl:pb-6">
         <DieuHuongProvider>
-          <KhungMuc>{children}</KhungMuc>
+          <div className="khung-muc">{children}</div>
         </DieuHuongProvider>
       </main>
-
-      <NavLinks viTri={employee["Vị trí"]} variant="bottom" />
+      <NavLinks viTri={employee["Vị trí"]} variant="day" />
     </div>
   );
 }

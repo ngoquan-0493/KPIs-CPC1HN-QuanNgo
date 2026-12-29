@@ -72,7 +72,7 @@ function BangNhom({ ds, nhom, lienKet }: { ds: TongHop[]; nhom: { ma: string; te
   return (
     <Card padding="p-0" className="overflow-hidden">
       <div className="max-h-[75vh] overflow-auto">
-        <table className="w-full text-sm">
+        <table className="co-dinh w-full text-sm">
           <thead className="sticky top-0 z-10 bg-slate-50 text-xs text-slate-500">
             <tr className="[&>th]:whitespace-nowrap [&>th]:px-2.5 [&>th]:py-2.5 [&>th]:text-right [&>th]:font-medium">
               <th className="!text-left">Nhân viên</th>
@@ -90,7 +90,7 @@ function BangNhom({ ds, nhom, lienKet }: { ds: TongHop[]; nhom: { ma: string; te
               const ss = ds.filter((d) => d.nv.ma === g.ma && d.kq.length > 0);
               return (
                 <Fragment key={g.ma}>
-                  <tr className="border-t border-slate-200 bg-slate-50/70 font-medium text-slate-800 [&>td]:whitespace-nowrap [&>td]:px-2.5 [&>td]:py-2 [&>td]:text-right [&>td]:tabular-nums">
+                  <tr className="border-t border-slate-200 bg-slate-50 font-medium text-slate-800 [&>td]:whitespace-nowrap [&>td]:px-2.5 [&>td]:py-2 [&>td]:text-right [&>td]:tabular-nums">
                     <td className="!text-left">Nhóm {g.ten}</td>
                     <td>
                       <ODiem diem={cong(nguoi.map((d) => d.diem))} kh={cong(nguoi.map((d) => d.diemKh))} />
@@ -102,7 +102,7 @@ function BangNhom({ ds, nhom, lienKet }: { ds: TongHop[]; nhom: { ma: string; te
                     ))}
                   </tr>
                   {[...ss, ...nguoi].map((d) => (
-                    <tr key={d.nv.ma} className="border-t border-slate-100 text-slate-700 hover:bg-slate-50/60 [&>td]:whitespace-nowrap [&>td]:px-2.5 [&>td]:py-2 [&>td]:text-right [&>td]:tabular-nums">
+                    <tr key={d.nv.ma} className="border-t border-slate-100 text-slate-700 hover:bg-slate-50 [&>td]:whitespace-nowrap [&>td]:px-2.5 [&>td]:py-2 [&>td]:text-right [&>td]:tabular-nums">
                       <td className="!text-left">
                         <Link href={lienKet(d.nv.ma)} className="font-medium text-blue-700 hover:underline">
                           {d.nv.ten}
@@ -182,10 +182,10 @@ function ChiTiet({ d, kpis, tenKhach }: { d: TongHop; kpis: KpiRow[]; tenKhach: 
                 <th>Chỉ tiêu</th>
                 <th>Chi tiết</th>
                 <th>Khách</th>
-                <th>Kế hoạch</th>
-                <th>Thực hiện</th>
-                <th>% đạt</th>
-                <th>Điểm</th>
+                <th className="text-right">Kế hoạch</th>
+                <th className="text-right">Thực hiện</th>
+                <th className="text-right">% đạt</th>
+                <th className="text-right">Điểm</th>
                 <th>Kết quả</th>
               </tr>
             </thead>
@@ -199,13 +199,13 @@ function ChiTiet({ d, kpis, tenKhach }: { d: TongHop; kpis: KpiRow[]; tenKhach: 
                 const sanPham = k["Chi tiết Kế hoạch/sản phẩm"] ?? "";
                 return (
                   <tr key={i} className="border-b border-slate-100 last:border-0 [&>td]:px-3 [&>td]:py-2">
-                    <td className="text-slate-900">{k["Chỉ tiêu"]}</td>
-                    <td className="text-slate-500">{tien ? "–" : sanPham || "–"}</td>
+                    <td className="whitespace-nowrap text-slate-900">{k["Chỉ tiêu"]}</td>
+                    <td className="min-w-52 text-slate-700">{tien ? "–" : sanPham || "–"}</td>
                     <td className="text-slate-700">{k["Mã khách"] ? hienThiKhach(tenKhach.get(k["Mã khách"]), k["Mã khách"]) : "–"}</td>
-                    <td className="tabular-nums text-slate-700">{kh == null ? "–" : tien ? formatVnd(kh) : kh}</td>
-                    <td className="tabular-nums text-slate-700">{th == null ? "–" : tien ? formatVnd(th) : th}</td>
-                    <td className="tabular-nums text-slate-700">{tl == null ? "–" : `${(tl * 100).toFixed(0)}%`}</td>
-                    <td className="tabular-nums text-slate-700">{k["Điểm KPIs"] == null ? "–" : formatDiem(k["Điểm KPIs"])}</td>
+                    <td className="text-right tabular-nums text-slate-700">{kh == null ? "–" : tien ? formatVnd(kh) : kh}</td>
+                    <td className="text-right tabular-nums text-slate-700">{th == null ? "–" : tien ? formatVnd(th) : th}</td>
+                    <td className="text-right tabular-nums text-slate-700">{tl == null ? "–" : `${(tl * 100).toFixed(0)}%`}</td>
+                    <td className="text-right tabular-nums text-slate-700">{k["Điểm KPIs"] == null ? "–" : formatDiem(k["Điểm KPIs"])}</td>
                     <td>
                       {k["Chỉ tiêu"] === "Mở mới SPTT" ? (
                         <MoMoiSpttDetail {...chung} sanPham={sanPham} />
@@ -214,7 +214,7 @@ function ChiTiet({ d, kpis, tenKhach }: { d: TongHop; kpis: KpiRow[]; tenKhach: 
                       ) : k["Chỉ tiêu"] === "Code mới" ? (
                         <CodeMoiDetail {...chung} />
                       ) : (
-                        <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${resultColor(k["Kết quả"])}`}>{k["Kết quả"] || "Chưa tính"}</span>
+                        <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ${resultColor(k["Kết quả"])}`}>{k["Kết quả"] || "Chưa tính"}</span>
                       )}
                     </td>
                   </tr>

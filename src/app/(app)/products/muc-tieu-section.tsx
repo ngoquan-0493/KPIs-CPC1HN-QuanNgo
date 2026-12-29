@@ -104,7 +104,7 @@ export default async function MucTieuQuySection({
     : "Theo dõi sản lượng từng sản phẩm so với quý trước";
 
   return (
-    <div className="mx-auto max-w-[1600px] p-6 lg:p-8">
+    <div className="mx-auto max-w-[1760px] p-4 sm:p-6">
       <PageHeader title="Sản phẩm" description={moTa} />
       <ProductsTabs />
 

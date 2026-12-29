@@ -91,7 +91,7 @@ export default async function KeHoachThangPage({ searchParams }: { searchParams:
     const ds = dsThangKetQua();
     const thang = sp.thang && ds.includes(sp.thang) ? sp.thang : ds[0];
     return (
-      <div className="mx-auto max-w-[1600px] p-6 lg:p-8">
+      <div className="mx-auto max-w-[1760px] p-4 sm:p-6">
         <PageHeader title="Kế hoạch tháng" description={`${tenThang(thang)}: thực hiện và điểm KPIs so với chỉ tiêu.`} actions={<MonthSelector months={ds} selected={thang} />} />
         <ChuyenPhan sp={sp} dang="ket-qua" />
         <Suspense key={`${thang}|${sp.nv ?? ""}|${sp.ss ?? ""}`} fallback={KHUNG_CHO}>
@@ -106,7 +106,7 @@ export default async function KeHoachThangPage({ searchParams }: { searchParams:
   const dsThang = (data ?? []) as string[];
   const thang = sp.thang && dsThang.includes(sp.thang) ? sp.thang : dsThang.length ? thangMacDinh(dsThang) : null;
   return (
-    <div className="mx-auto max-w-[1600px] p-6 lg:p-8">
+    <div className="mx-auto max-w-[1760px] p-4 sm:p-6">
       <PageHeader
         title="Kế hoạch tháng"
         description={thang ? `${tenThang(thang)}: việc với từng khách, từng sản phẩm. Duyệt xong mới thành chỉ tiêu KPIs.` : "Việc với từng khách, từng sản phẩm"}

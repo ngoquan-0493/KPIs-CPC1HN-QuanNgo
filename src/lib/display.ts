@@ -30,3 +30,9 @@ export function hienThiKhach(ten: string | null | undefined, ma: string | null |
 export function formatDiem(n: number): string {
   return n.toLocaleString("vi-VN", { maximumFractionDigits: 2 });
 }
+
+/** "2026-12-21" -> "21/12/2026"; chuoi khac dang thi giu nguyen, trong thi "–". */
+export function formatNgay(v: string | null | undefined): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(v ?? "");
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : v || "–";
+}

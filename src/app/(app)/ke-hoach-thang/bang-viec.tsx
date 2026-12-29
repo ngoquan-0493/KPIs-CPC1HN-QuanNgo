@@ -109,7 +109,7 @@ export default function BangViec({ ds, dsNv, duocSua, onLuu }: { ds: DongViec[];
   return (
     <Card padding="p-0" className="overflow-hidden">
       <div className="max-h-[72vh] overflow-auto">
-        <table className="w-full text-sm">
+        <table className="co-dinh w-full text-sm">
           <thead className="sticky top-0 z-10 bg-slate-50 text-xs text-slate-500">
             <tr className="[&>th]:whitespace-nowrap [&>th]:px-2.5 [&>th]:py-2.5 [&>th]:text-left [&>th]:font-medium">
               <th>Khách hàng</th>

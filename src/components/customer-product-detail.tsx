@@ -1,5 +1,6 @@
 "use client";
 
+import { formatNgay } from "@/lib/display";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { formatVnd } from "@/lib/sales-channel";
@@ -44,9 +45,9 @@ export default function CustomerProductDetail({ maKhach }: { maKhach: string }) 
     <div>
       <button
         onClick={handleClick}
-        className="cursor-pointer rounded-full bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-700 hover:bg-blue-100"
+        className="cursor-pointer whitespace-nowrap rounded-full bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-700 hover:bg-blue-100"
       >
-        {open ? "Ẩn sản phẩm" : "Xem sản phẩm đã mua"}
+        {open ? "Ẩn sản phẩm" : "Sản phẩm đã mua"}
       </button>
       {open && (
         <div className="mt-2 rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-xs">
@@ -72,7 +73,7 @@ export default function CustomerProductDetail({ maKhach }: { maKhach: string }) 
                     <td className="py-1 pr-2 text-slate-700">{r.so_lan_phat_sinh ?? 0}</td>
                     <td className="py-1 pr-2 text-slate-700">{r.tong_so_luong ?? 0}</td>
                     <td className="py-1 pr-2 text-slate-700">{formatVnd(r.tong_doanh_thu ?? 0)}</td>
-                    <td className="py-1 text-slate-500">{r.ngay_mua_gan_nhat ?? "—"}</td>
+                    <td className="py-1 whitespace-nowrap text-slate-600">{formatNgay(r.ngay_mua_gan_nhat)}</td>
                   </tr>
                 ))}
               </tbody>

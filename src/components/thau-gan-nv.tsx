@@ -63,7 +63,7 @@ export default function ThauGanNv({
           </option>
         ))}
       </select>
-      {loi && <span className="text-[10px] text-red-600">{loi}</span>}
+      {loi && <span className="text-xs text-red-600">{loi}</span>}
     </div>
   );
 }

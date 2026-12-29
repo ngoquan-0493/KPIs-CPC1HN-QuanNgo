@@ -28,15 +28,12 @@ type SalesDashboard = {
   top_sp: DashboardSp[];
 };
 
-// Mau vang, bac, dong cho 3 hang dau.
-const HANG = ["bg-[#ffd447] text-[#5c4300]", "bg-[#d5dbe6] text-[#334155]", "bg-[#eec4a0] text-[#6b3410]"];
-
 const CHANNEL_DOT: Record<string, string> = {
-  "Kê đơn": "bg-blue-600",
-  "Phòng mạch": "bg-emerald-500",
-  "Thầu": "bg-amber-500",
-  "Online": "bg-sky-500",
-  "Khác": "bg-slate-400",
+  "Kê đơn": "bg-blue-500",
+  "Phòng mạch": "bg-blue-300",
+  "Thầu": "bg-blue-800",
+  "Online": "bg-[#94a3b8]",
+  "Khác": "bg-slate-300",
 };
 
 // Ma nhan vien nhap khong dong nhat giua cac bang (co/khong so 0 dau) - chuan
@@ -106,7 +103,7 @@ export default async function SalesPage({
   const maxSP = Math.max(1, ...topSP.map(([, v]) => v));
 
   return (
-    <div className="mx-auto max-w-[1600px] p-6 lg:p-8">
+    <div className="mx-auto max-w-[1760px] p-4 sm:p-6">
       <PageHeader
         title="Doanh số"
         description={`Kỳ báo cáo: Tháng ${thang}/${nam}${selectedSs ? ` · Nhóm ${selectedSs}` : ""}${
@@ -176,11 +173,11 @@ function ChannelTable({ channels, total }: { channels: ChannelStat[]; total: num
   return (
     <div className="overflow-x-auto">
       {total > 0 && (
-        <div className="mb-4 flex h-5 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
+        <div className="mb-4 flex h-3 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
           {channels
             .filter((c) => c.revenue > 0)
             .map((c) => (
-              <div key={c.channel} title={c.channel} className={CHANNEL_DOT[c.channel] ?? "bg-slate-400"} style={{ flexGrow: c.revenue, flexBasis: 0 }} />
+              <div key={c.channel} title={c.channel} className={CHANNEL_DOT[c.channel] ?? "bg-[#94a3b8]"} style={{ flexGrow: c.revenue, flexBasis: 0 }} />
             ))}
         </div>
       )}
@@ -188,10 +185,10 @@ function ChannelTable({ channels, total }: { channels: ChannelStat[]; total: num
         <thead>
           <tr className="border-b border-slate-200 text-xs text-slate-500">
             <th className="py-2 pr-3 font-medium">Kênh bán hàng</th>
-            <th className="py-2 pr-3 font-medium">Doanh thu</th>
-            <th className="py-2 pr-3 font-medium">Số dòng đơn</th>
-            <th className="py-2 pr-3 font-medium">Doanh thu TB / đơn</th>
-            <th className="py-2 font-medium">Tỉ trọng</th>
+            <th className="py-2 pr-6 text-right font-medium">Doanh thu</th>
+            <th className="py-2 pr-6 text-right font-medium">Số dòng đơn</th>
+            <th className="py-2 pr-6 text-right font-medium">Doanh thu TB / đơn</th>
+            <th className="w-[26%] py-2 font-medium">Tỉ trọng</th>
           </tr>
         </thead>
         <tbody>
@@ -202,27 +199,27 @@ function ChannelTable({ channels, total }: { channels: ChannelStat[]; total: num
                 <td className="py-2.5 pr-3 font-medium text-slate-900">
                   <span className="flex items-center gap-2">
                     <span
-                      className={`h-2 w-2 shrink-0 rounded-full ${CHANNEL_DOT[c.channel] ?? "bg-slate-400"}`}
+                      className={`h-2 w-2 shrink-0 rounded-full ${CHANNEL_DOT[c.channel] ?? "bg-[#94a3b8]"}`}
                     />
                     {c.channel}
                   </span>
                 </td>
-                <td className="py-2.5 pr-3 tabular-nums text-slate-700">{formatVnd(c.revenue)}</td>
-                <td className="py-2.5 pr-3 tabular-nums text-slate-700">
+                <td className="py-2.5 pr-6 text-right tabular-nums text-slate-700">{formatVnd(c.revenue)}</td>
+                <td className="py-2.5 pr-6 text-right tabular-nums text-slate-700">
                   {c.orders.toLocaleString("vi-VN")}
                 </td>
-                <td className="py-2.5 pr-3 tabular-nums text-slate-700">
+                <td className="py-2.5 pr-6 text-right tabular-nums text-slate-700">
                   {formatVnd(c.orders ? Math.round(c.revenue / c.orders) : 0)}
                 </td>
                 <td className="py-2.5">
                   <div className="flex items-center gap-2">
-                    <div className="h-1.5 w-16 overflow-hidden rounded-full bg-slate-100">
+                    <div className="h-2 max-w-48 flex-1 overflow-hidden rounded-full bg-slate-100">
                       <div
-                        className={`h-full rounded-full ${CHANNEL_DOT[c.channel] ?? "bg-slate-400"}`}
+                        className={`h-full rounded-full ${CHANNEL_DOT[c.channel] ?? "bg-[#94a3b8]"}`}
                         style={{ width: `${Math.max(4, share)}%` }}
                       />
                     </div>
-                    <span className="tabular-nums text-slate-600">
+                    <span className="w-14 text-right tabular-nums text-slate-700">
                       {total ? `${share.toFixed(1)}%` : "—"}
                     </span>
                   </div>
@@ -234,8 +231,8 @@ function ChannelTable({ channels, total }: { channels: ChannelStat[]; total: num
         <tfoot>
           <tr className="border-t border-slate-200 font-semibold text-slate-900">
             <td className="py-2.5 pr-3">Tổng</td>
-            <td className="py-2.5 pr-3 tabular-nums">{formatVnd(total)}</td>
-            <td className="py-2.5 pr-3 tabular-nums">
+            <td className="py-2.5 pr-6 text-right tabular-nums">{formatVnd(total)}</td>
+            <td className="py-2.5 pr-6 text-right tabular-nums">
               {channels.reduce((s, c) => s + c.orders, 0).toLocaleString("vi-VN")}
             </td>
             <td className="py-2.5 pr-3" />
@@ -263,7 +260,7 @@ function BarList({
     <ul className="space-y-3">
       {items.map(([name, value], i) => (
         <li key={name} className="flex items-center gap-3">
-          <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ${HANG[i] ?? "bg-slate-100 text-slate-600"}`}>
+          <span className={`w-5 shrink-0 text-right text-sm tabular-nums ${i < 3 ? "font-bold text-slate-900" : "text-slate-500"}`}>
             {i + 1}
           </span>
           <div className="min-w-0 flex-1">

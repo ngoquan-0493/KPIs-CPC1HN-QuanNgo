@@ -25,7 +25,7 @@ export function Card({
 // Dau trang nam o khung-muc.tsx (client) vi mau va tranh lay theo muc dang mo.
 export { PageHeader } from "@/components/khung-muc";
 
-/** Tieu de khoi. `icon` tuy chon, khong co thi hien vien nang 2 mau theo mau cua muc. */
+/** Tieu de khoi. `icon` tuy chon, cung 1 mau chu dao. */
 export function SectionHeading({
   title,
   description,
@@ -42,14 +42,10 @@ export function SectionHeading({
   return (
     <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
       <div className="flex items-center gap-2.5">
-        {icon ? (
-          <span className="o-icon flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] [&>svg]:h-5 [&>svg]:w-5">{icon}</span>
-        ) : (
-          title && <span className="vien-nang shrink-0" aria-hidden="true" />
-        )}
+        {icon && <span className="shrink-0 text-[var(--muc)] [&>svg]:h-5 [&>svg]:w-5">{icon}</span>}
         <h2 className="tieu-de text-base font-bold text-slate-900">{title}</h2>
         {count != null && (
-          <span className="o-icon rounded-full px-2 py-0.5 text-xs font-bold tabular-nums">{count}</span>
+          <span className="text-sm tabular-nums text-slate-500">{count}</span>
         )}
       </div>
       {description && !actions && <p className="text-xs text-slate-500">{description}</p>}
@@ -58,13 +54,14 @@ export function SectionHeading({
   );
 }
 
-const BADGE_TONES: Record<string, string> = {
-  neutral: "bg-slate-100 text-slate-600",
-  success: "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/15",
-  warning: "bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-600/15",
-  danger: "bg-red-50 text-red-700 ring-1 ring-inset ring-red-600/15",
-  info: "bg-sky-50 text-sky-700 ring-1 ring-inset ring-sky-600/15",
-  brand: "bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-700/15",
+// Nhan trang thai: nen xam chung, chi cham tron mang mau. Muc can xu ly (danger) moi co chu do.
+const BADGE_TONES: Record<string, { chu: string; cham: string }> = {
+  neutral: { chu: "text-slate-600", cham: "" },
+  success: { chu: "text-slate-700", cham: "bg-emerald-600" },
+  warning: { chu: "text-slate-700", cham: "bg-amber-500" },
+  danger: { chu: "text-red-700", cham: "bg-red-600" },
+  info: { chu: "text-slate-700", cham: "bg-blue-300" },
+  brand: { chu: "text-slate-700", cham: "bg-blue-700" },
 };
 
 export function Badge({
@@ -76,10 +73,10 @@ export function Badge({
   tone?: keyof typeof BADGE_TONES;
   className?: string;
 }) {
+  const mau = BADGE_TONES[tone] ?? BADGE_TONES.neutral;
   return (
-    <span
-      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${BADGE_TONES[tone]} ${className}`}
-    >
+    <span className={`inline-flex items-center gap-1.5 rounded-full bg-slate-100 sm:whitespace-nowrap px-2 py-0.5 text-xs font-medium ${mau.chu} ${className}`}>
+      {mau.cham && <span aria-hidden="true" className={`h-1.5 w-1.5 shrink-0 rounded-full ${mau.cham}`} />}
       {children}
     </span>
   );
@@ -88,19 +85,18 @@ export function Badge({
 export function EmptyState({ children }: { children: ReactNode }) {
   return (
     <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center text-sm text-slate-500">
-      <span className="o-icon flex h-12 w-12 items-center justify-center rounded-2xl">
-        <IconInbox className="h-7 w-7" />
-      </span>
+      <IconInbox className="h-7 w-7 text-slate-400" />
       <div>{children}</div>
     </div>
   );
 }
 
-const STAT_TONES: Record<string, { the: string; icon: string }> = {
-  brand: { the: "border-blue-200 bg-blue-50", icon: "bg-blue-700" },
-  success: { the: "border-emerald-200 bg-emerald-50", icon: "bg-emerald-700" },
-  warning: { the: "border-amber-200 bg-amber-50", icon: "bg-amber-600" },
-  info: { the: "border-sky-200 bg-sky-50", icon: "bg-sky-700" },
+// Chi the canh bao moi doi mau icon; cac the con lai cung 1 mau de so lieu noi nhat.
+const STAT_TONES: Record<string, string> = {
+  brand: "text-[var(--muc)]",
+  success: "text-[var(--muc)]",
+  warning: "text-amber-600",
+  info: "text-[var(--muc)]",
 };
 
 export function StatCard({
@@ -116,19 +112,14 @@ export function StatCard({
   tone?: keyof typeof STAT_TONES;
   hint?: string;
 }) {
-  const mau = STAT_TONES[tone] ?? STAT_TONES.brand;
   return (
-    <div className={`flex min-w-0 items-start gap-4 rounded-2xl border p-5 ${mau.the}`}>
-      {icon && (
-        <span
-          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-white [&>svg]:h-7 [&>svg]:w-7 ${mau.icon}`}
-        >
-          {icon}
-        </span>
-      )}
+    <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5">
       <div className="min-w-0">
-        <p className="text-sm font-medium text-slate-600">{label}</p>
-        <p className="mt-0.5 truncate text-2xl font-bold tabular-nums text-slate-900" title={value}>
+        <p className="flex items-start gap-2 text-sm font-medium text-slate-600">
+          {icon && <span className={`shrink-0 [&>svg]:h-5 [&>svg]:w-5 ${STAT_TONES[tone] ?? STAT_TONES.brand}`}>{icon}</span>}
+          {label}
+        </p>
+        <p className="mt-1.5 truncate text-2xl font-bold tabular-nums text-slate-900" title={value}>
           {value}
         </p>
         {hint && <p className="mt-0.5 text-xs text-slate-600">{hint}</p>}
@@ -136,9 +127,6 @@ export function StatCard({
     </div>
   );
 }
-
-// Moi nguoi mot mau co dinh theo ten, de nhan ra nhanh trong danh sach dai.
-const MAU_AVATAR = ["#1d4ed8", "#be185d", "#0f6f69", "#7c3aed", "#a34a07", "#15753a", "#0369a1", "#a21caf", "#b0350f", "#4338ca"];
 
 export function Avatar({ name, className = "" }: { name: string; className?: string }) {
   const initials = name
@@ -148,11 +136,9 @@ export function Avatar({ name, className = "" }: { name: string; className?: str
     .map((w) => w[0])
     .join("")
     .toUpperCase();
-  const so = [...name.normalize("NFC").toLowerCase()].reduce((s, c) => (s * 31 + c.charCodeAt(0)) >>> 0, 7);
   return (
     <span
-      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white ${className}`}
-      style={{ background: MAU_AVATAR[so % MAU_AVATAR.length] }}
+      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-100 text-xs font-bold text-blue-900 ${className}`}
     >
       {initials || "?"}
     </span>

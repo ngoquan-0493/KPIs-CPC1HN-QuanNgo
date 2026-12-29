@@ -4,8 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Logo } from "@/components/logo";
-import TranhMuc from "@/components/tranh-muc";
-import { timMuc } from "@/lib/muc";
+import TranhOng from "@/components/tranh-ong";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -34,7 +33,7 @@ export default function LoginPage() {
 
   return (
     <div className="grid min-h-screen lg:grid-cols-[1.15fr_1fr]">
-      <div className="relative flex flex-col justify-between overflow-hidden bg-[var(--nen-menu)] p-6 text-white sm:p-10 lg:p-14">
+      <div className="relative flex flex-col justify-between overflow-hidden bg-[var(--nen-dam)] p-6 text-white sm:p-10 lg:p-14">
         <div className="flex items-center gap-3">
           <Logo className="h-11 w-11" />
           <p className="tieu-de text-lg font-bold">CPC1 Hà Nội</p>
@@ -43,13 +42,7 @@ export default function LoginPage() {
           <p className="tieu-de max-w-[14ch] text-4xl leading-[1.08] font-extrabold sm:text-5xl lg:text-6xl">Bán hàng &amp; KPI</p>
           <p className="mt-4 max-w-[44ch] text-base text-white/80">Doanh số, kế hoạch, cung tuyến và thầu của cả nhóm ở cùng một nơi.</p>
         </div>
-        <div className="hidden gap-4 lg:grid lg:grid-cols-2" aria-hidden="true">
-          {["/sales", "/cung-tuyen", "/products", "/customers"].map((href) => (
-            <div key={href} className="flex h-36 items-end justify-center overflow-hidden rounded-2xl bg-[var(--muc)] px-3" style={{ "--muc": timMuc(href).mau } as React.CSSProperties}>
-              <TranhMuc href={href} className="h-32 w-full" />
-            </div>
-          ))}
-        </div>
+        <TranhOng className="hidden w-full max-w-xl lg:block" />
       </div>
       <div className="flex items-start justify-center bg-white p-6 pt-10 lg:items-center lg:p-10">
       <form onSubmit={handleSubmit} className="w-full max-w-sm">

@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { IconLogout } from "@/components/icons";
 
-export default function SignOutButton({ compact = false, nenToi = false }: { compact?: boolean; nenToi?: boolean }) {
+/** `day` = co chu, dung ngoai thanh menu. */
+export default function SignOutButton({ day = false }: { day?: boolean }) {
   const router = useRouter();
   const supabase = createClient();
 
@@ -14,28 +15,15 @@ export default function SignOutButton({ compact = false, nenToi = false }: { com
     router.refresh();
   }
 
-  // Ban gon (icon-only) dung cho thanh top bar tren dien thoai - ban day du
-  // (icon + chu, rong het chieu ngang) dung cho footer sidebar desktop.
-  if (compact) {
-    return (
-      <button
-        onClick={handleSignOut}
-        aria-label="Đăng xuất"
-        title="Đăng xuất"
-        className={`flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors ${nenToi ? "text-white/75 hover:bg-white/10 hover:text-white" : "text-slate-500 hover:bg-red-50 hover:text-red-700"}`}
-      >
-        <IconLogout className="h-4 w-4" />
-      </button>
-    );
-  }
-
   return (
     <button
       onClick={handleSignOut}
-      className={`mt-1 flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium transition-colors ${nenToi ? "text-white/75 hover:bg-white/10 hover:text-white" : "text-slate-500 hover:bg-red-50 hover:text-red-700"}`}
+      aria-label="Đăng xuất"
+      title="Đăng xuất"
+      className="inline-flex h-9 min-w-9 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg px-2 text-sm font-medium text-slate-600 transition-colors hover:bg-red-50 hover:text-red-700"
     >
-      <IconLogout className="h-4 w-4" />
-      Đăng xuất
+      <IconLogout className="h-[18px] w-[18px]" />
+      {day && "Đăng xuất"}
     </button>
   );
 }

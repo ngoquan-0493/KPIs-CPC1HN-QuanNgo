@@ -65,7 +65,7 @@ export default function MaTranTab({ mt, url }: { mt: MaTran; url: (thay: Record<
                   {sp.map((s) => {
                     const o = k.o[s.ma];
                     return (
-                      <td key={s.ma} className="border-b border-slate-100 px-1.5 py-1.5 group-hover:bg-slate-50/60">
+                      <td key={s.ma} className="border-b border-slate-100 px-1.5 py-1.5 group-hover:bg-slate-50">
                         {o && <span className={`inline-flex h-6 w-6 items-center justify-center rounded ${MAU[o] ?? ""}`}>{o}</span>}
                       </td>
                     );

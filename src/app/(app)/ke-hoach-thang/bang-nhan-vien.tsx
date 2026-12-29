@@ -42,14 +42,14 @@ export default function BangNhanVien({ nv, ss, thang, laAsm, xem }: { nv: NvThan
             ))}
           </nav>
         )}
-        <nav className="flex rounded-xl border border-slate-200 bg-white p-1" aria-label="Cách xem">
+        <nav className="thanh-tab" aria-label="Cách xem">
           {(
             [
               ["bieu-do", "Biểu đồ"],
               ["bang", "Bảng số"],
             ] as const
           ).map(([k, t]) => (
-            <Link key={k} href={url({ xem: k === "bang" ? "bang" : "" })} aria-current={k === xem ? "page" : undefined} className={`rounded-lg px-3 py-1.5 text-sm font-medium ${k === xem ? "bg-slate-800 text-white" : "text-slate-600 hover:bg-slate-100"}`}>
+            <Link key={k} href={url({ xem: k === "bang" ? "bang" : "" })} aria-current={k === xem ? "page" : undefined} className={`tab ${k === xem ? "dang-chon" : ""}`}>
               {t}
             </Link>
           ))}
@@ -74,7 +74,7 @@ export default function BangNhanVien({ nv, ss, thang, laAsm, xem }: { nv: NvThan
           </p>
           <Card padding="p-0" className="overflow-hidden">
             <div className="max-h-[75vh] overflow-auto">
-              <table className="w-full text-sm">
+              <table className="co-dinh w-full text-sm">
                 <thead className="sticky top-0 z-10 bg-slate-50 text-xs text-slate-500">
                   <tr className="[&>th]:whitespace-nowrap [&>th]:px-3 [&>th]:py-2.5 [&>th]:text-right [&>th]:font-medium">
                     <th className="!text-left">Nhân viên</th>
@@ -96,7 +96,7 @@ export default function BangNhanVien({ nv, ss, thang, laAsm, xem }: { nv: NvThan
                     .map(([m, t]) => {
                       const g = ds.filter((n) => n.ma_ss === m);
                       return [
-                        <tr key={m} className="border-t border-slate-200 bg-slate-50/70 font-medium text-slate-700 [&>td]:px-3 [&>td]:py-2 [&>td]:text-right [&>td]:tabular-nums">
+                        <tr key={m} className="border-t border-slate-200 bg-slate-50 font-medium text-slate-700 [&>td]:px-3 [&>td]:py-2 [&>td]:text-right [&>td]:tabular-nums">
                           <td className="!text-left">Nhóm {t}</td>
                           <td />
                           <td>{so(cong(g, "khach"))}</td>
@@ -112,7 +112,7 @@ export default function BangNhanVien({ nv, ss, thang, laAsm, xem }: { nv: NvThan
                         ...g.map((n) => {
                           const tt = trangThaiKeHoach(n);
                           return (
-                            <tr key={n.ma} className="border-t border-slate-100 text-slate-700 hover:bg-slate-50/60 [&>td]:px-3 [&>td]:py-2 [&>td]:text-right [&>td]:tabular-nums">
+                            <tr key={n.ma} className="border-t border-slate-100 text-slate-700 hover:bg-slate-50 [&>td]:px-3 [&>td]:py-2 [&>td]:text-right [&>td]:tabular-nums">
                               <td className="min-w-48 !text-left">
                                 <Link href={url({ nv: n.ma })} className="font-medium text-blue-700 hover:underline">
                                   {n.ten}

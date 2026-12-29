@@ -95,7 +95,7 @@ export default function MoMoiSpttDetail({
     <div>
       <button
         onClick={handleClick}
-        className={`rounded-full px-2 py-0.5 text-xs font-medium ${color}`}
+        className={`whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ${color}`}
       >
         {ketQua || "Chưa tính"}
       </button>

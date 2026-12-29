@@ -69,7 +69,7 @@ function Dong({ goc, nv, duocSua, coSo, dauNhom }: { goc: DongKh; nv: Nv[]; duoc
     );
   const boDuoc = duocSua && !(r.sl26 && r.sl26 > 0);
   return (
-    <tr className={`${dauNhom ? "border-t-2 border-slate-200" : "border-t border-slate-100"} align-top ${r.ngoai_loc ? "bg-slate-50/70 text-slate-500" : "text-slate-700"} ${dang ? "opacity-60" : ""}`}>
+    <tr className={`${dauNhom ? "border-t-2 border-slate-200" : "border-t border-slate-100"} align-top ${r.ngoai_loc ? "bg-slate-50 text-slate-500" : "text-slate-700"} ${dang ? "opacity-60" : ""}`}>
       <td className="min-w-56 px-3 py-2">
         {dauNhom ? (
           <>
@@ -225,7 +225,7 @@ export default function BangChiTiet({ ds, nv, duocSua, coSo, laAsm }: { ds: Dong
   return (
     <Card padding="p-0" className="overflow-hidden">
       <div className="max-h-[72vh] overflow-auto">
-        <table className="w-full text-sm">
+        <table className="co-dinh w-full text-sm">
           <thead className="sticky top-0 z-10 bg-slate-50 text-xs text-slate-500">
             <tr className="[&>th]:whitespace-nowrap [&>th]:px-3 [&>th]:py-2.5 [&>th]:font-medium">
               <th className="text-left">Khách hàng</th>

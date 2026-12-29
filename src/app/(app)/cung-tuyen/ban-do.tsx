@@ -44,7 +44,7 @@ export default function BanDo({ ngay, khac }: { ngay: LanGhe[]; khac: LanGhe[] }
           </circle>
         );
       })}
-      <polyline points={vi.map((d) => `${d.x},${d.y}`).join(" ")} fill="none" stroke="#1d4ed8" strokeWidth={3.5} strokeLinecap="round" strokeDasharray="1 8" />
+      <polyline points={vi.map((d) => `${d.x},${d.y}`).join(" ")} fill="none" stroke="#0b6b5d" strokeWidth={3.5} strokeLinecap="round" strokeDasharray="1 8" />
       {p.map(({ g, stt }, i) => {
         const m = MAU[loaiGhe(g)];
         return (

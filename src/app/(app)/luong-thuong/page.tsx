@@ -96,7 +96,7 @@ export default async function LuongThuongPage({
 }) {
   if (TAM_DUNG) {
     return (
-      <div className="mx-auto max-w-[1600px] p-6 lg:p-8">
+      <div className="mx-auto max-w-[1760px] p-4 sm:p-6">
         <PageHeader title="Lương - Thưởng" />
         <Card>
           <EmptyState>
@@ -173,7 +173,7 @@ export default async function LuongThuongPage({
     .at(-1);
 
   return (
-    <div className="mx-auto max-w-[1600px] p-6 lg:p-8">
+    <div className="mx-auto max-w-[1760px] p-4 sm:p-6">
       <PageHeader
         title="Lương - Thưởng"
         description="Lương cứng theo buổi công + thưởng KPIs + thưởng doanh số Kê đơn - Phòng mạch."
@@ -254,7 +254,7 @@ export default async function LuongThuongPage({
             <div className="overflow-x-auto">
               <table className="w-full min-w-[1100px] text-sm">
                 <thead>
-                  <tr className="border-b border-slate-100 bg-slate-50/70 text-left text-xs font-medium text-slate-500">
+                  <tr className="border-b border-slate-100 bg-slate-50 text-left text-xs font-medium text-slate-500">
                     <th className="px-4 py-3">Nhân viên</th>
                     <th className="px-4 py-3">Loại HĐ</th>
                     <th className="px-4 py-3 text-right">Lương cứng/tháng</th>
@@ -322,7 +322,7 @@ export default async function LuongThuongPage({
                           <div>
                             <Badge tone="danger">Chưa đủ điều kiện</Badge>
                             {r.co_chi_tieu_duoi_50 && (
-                              <p className="mt-1 text-[11px] text-red-500">Có chỉ tiêu &lt;50%</p>
+                              <p className="mt-1 text-xs text-red-500">Có chỉ tiêu &lt;50%</p>
                             )}
                           </div>
                         )}
@@ -340,7 +340,7 @@ export default async function LuongThuongPage({
                         ) : (
                           <>
                             {formatVnd(ds.thuc_hien)} / {formatVnd(ds.ke_hoach)}
-                            <p className="text-[11px] text-slate-400">{formatPercent(ds.ti_trong)}</p>
+                            <p className="text-xs text-slate-400">{formatPercent(ds.ti_trong)}</p>
                           </>
                         )}
                       </td>
@@ -350,7 +350,7 @@ export default async function LuongThuongPage({
                         ) : !ds || ds.thieu_du_lieu ? (
                           <div>
                             <Badge tone="neutral">Thiếu dữ liệu</Badge>
-                            <p className="mt-1 text-[11px] text-slate-400">
+                            <p className="mt-1 text-xs text-slate-400">
                               {ds?.ly_do_thieu ?? "Chưa có dữ liệu"}
                             </p>
                           </div>
@@ -360,7 +360,7 @@ export default async function LuongThuongPage({
                               {formatVnd(ds.thuong_doanh_so_cuoi_cung ?? 0)}
                             </span>
                             {r.vi_tri === "SS" && (
-                              <p className="text-[11px] text-slate-400">
+                              <p className="text-xs text-slate-400">
                                 M1: {formatVnd(ds.m1_ss ?? 0)} · M2: {formatVnd(ds.m2_ss ?? 0)}
                                 {ds.ti_le_nhom_dat_kpi != null &&
                                   ` (nhóm đạt ${formatPercent(ds.ti_le_nhom_dat_kpi)})`}
@@ -374,7 +374,7 @@ export default async function LuongThuongPage({
                           <>
                             {formatVnd(tongThuNhapDay)}
                             {apDungDoanhSo && (!ds || ds.thieu_du_lieu) && (
-                              <p className="text-[11px] font-normal text-amber-600">
+                              <p className="text-xs font-normal text-amber-600">
                                 *chưa gồm thưởng DS (thiếu dữ liệu)
                               </p>
                             )}

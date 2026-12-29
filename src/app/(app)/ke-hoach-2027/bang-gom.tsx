@@ -23,7 +23,7 @@ export default function BangGom({
   return (
     <Card padding="p-0" className="overflow-hidden">
       <div className="max-h-[72vh] overflow-auto">
-        <table className="w-full text-sm">
+        <table className="co-dinh w-full text-sm">
           <thead className="sticky top-0 z-10 bg-slate-50 text-xs text-slate-500">
             <tr className="[&>th]:whitespace-nowrap [&>th]:px-3 [&>th]:py-2.5 [&>th]:text-right [&>th]:font-medium">
               <th className="!text-left">{theo === "nv" ? "Nhân viên" : sp ? "Sản phẩm" : "Khách hàng"}</th>
@@ -64,7 +64,7 @@ export default function BangGom({
                       : "Thiếu lượng mỗi điểm"
                   : "";
               return (
-                <tr key={r.ma ?? "?"} className="border-t border-slate-100 text-slate-700 hover:bg-slate-50/70">
+                <tr key={r.ma ?? "?"} className="border-t border-slate-100 text-slate-700 hover:bg-slate-50">
                   <td className="min-w-60 px-3 py-2">
                     <Link
                       href={url(theo === "nv" ? { nv: r.ma ?? "", tab: "chi-tiet" } : sp ? { sp: r.ma ?? "", tab: "chi-tiet" } : { khach: r.ma ?? "", tab: "chi-tiet" })}

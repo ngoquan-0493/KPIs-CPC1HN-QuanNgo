@@ -221,7 +221,7 @@ function DongKpi({
           </p>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
             {cauHinh?.canSoLuongKhach && (
-              <label className="flex flex-col gap-1 text-[11px] font-medium text-slate-600">
+              <label className="flex flex-col gap-1 text-xs font-medium text-slate-600">
                 Số lượng khách hàng kế hoạch
                 <input
                   type="number"
@@ -234,7 +234,7 @@ function DongKpi({
               </label>
             )}
             {cauHinh?.canSanLuongToiThieu && (
-              <label className="flex flex-col gap-1 text-[11px] font-medium text-slate-600">
+              <label className="flex flex-col gap-1 text-xs font-medium text-slate-600">
                 Số lượng tối thiểu (sản lượng kế hoạch tối thiểu)
                 <input
                   type="number"
@@ -247,7 +247,7 @@ function DongKpi({
               </label>
             )}
             {cauHinh?.canNguongNhom && (
-              <label className="flex flex-col gap-1 text-[11px] font-medium text-slate-600">
+              <label className="flex flex-col gap-1 text-xs font-medium text-slate-600">
                 Ngưỡng nhóm (ngưỡng hoàn thành nhóm)
                 <input
                   type="number"
@@ -260,7 +260,7 @@ function DongKpi({
               </label>
             )}
             {cauHinh?.nhom === "doanh_so" && (
-              <label className="flex flex-col gap-1 text-[11px] font-medium text-slate-600">
+              <label className="flex flex-col gap-1 text-xs font-medium text-slate-600">
                 Số tiền kế hoạch (đ)
                 <input
                   type="number"
@@ -272,7 +272,7 @@ function DongKpi({
                 />
               </label>
             )}
-            <label className="flex flex-col gap-1 text-[11px] font-medium text-slate-600">
+            <label className="flex flex-col gap-1 text-xs font-medium text-slate-600">
               Điểm KPI kế hoạch
               <input
                 type="number"
@@ -284,7 +284,7 @@ function DongKpi({
               />
             </label>
           </div>
-          {errorMsg && <p className="mt-1.5 text-[11px] text-red-600">{errorMsg}</p>}
+          {errorMsg && <p className="mt-1.5 text-xs text-red-600">{errorMsg}</p>}
           <div className="mt-2 flex gap-2">
             <button
               disabled={isPending}
@@ -316,7 +316,7 @@ function DongKpi({
         <p className="font-medium">{layCauHinhChiTieu(row.chi_tieu)?.nhan ?? row.chi_tieu}</p>
         <p className="text-slate-500">{moTaDong(row, tenKhach)}</p>
         {row.ghi_chu_duyet && row.trang_thai_duyet === "tu_choi" && (
-          <p className="mt-0.5 text-[11px] text-red-600">Lý do từ chối: {row.ghi_chu_duyet}</p>
+          <p className="mt-0.5 text-xs text-red-600">Lý do từ chối: {row.ghi_chu_duyet}</p>
         )}
       </td>
       <td className="py-2 pr-3 text-slate-700">{keHoachDong(row)}</td>
@@ -396,7 +396,7 @@ function DongKpi({
             </div>
           </div>
         )}
-        {errorMsg && !dieuChinhMode && <p className="mt-1 text-[11px] text-red-600">{errorMsg}</p>}
+        {errorMsg && !dieuChinhMode && <p className="mt-1 text-xs text-red-600">{errorMsg}</p>}
       </td>
     </tr>
   );

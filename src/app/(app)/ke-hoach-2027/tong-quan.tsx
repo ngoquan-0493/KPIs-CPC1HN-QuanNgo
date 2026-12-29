@@ -26,7 +26,7 @@ function Bang({
   const dong = (r: DongTong, ten: React.ReactNode, dam: boolean) => {
     const tt = trangThaiGom(r.dtq, r.dmq, d.tyLe, d.tl, d.coSo);
     return (
-      <tr key={String(ten) + (dam ? "t" : "")} className={dam ? "bg-slate-50 font-semibold text-slate-900" : "border-t border-slate-100 text-slate-700 hover:bg-slate-50/70"}>
+      <tr key={String(ten) + (dam ? "t" : "")} className={dam ? "bg-slate-50 font-semibold text-slate-900" : "border-t border-slate-100 text-slate-700 hover:bg-slate-50"}>
         <td className="whitespace-nowrap px-3 py-2">{ten}</td>
         <td className={TD}>{so(r.khach)}</td>
         <td className={TD}>{so(r.diem)}</td>
@@ -58,7 +58,7 @@ function Bang({
         <SectionHeading title={tieuDe} />
       </div>
       <div className="overflow-x-auto">
-        <table className="w-full text-sm">
+        <table className="co-dinh w-full text-sm">
           <thead className="bg-slate-50 text-xs text-slate-500">
             <tr>
               <th className="px-3 py-2 text-left font-medium">{cot}</th>

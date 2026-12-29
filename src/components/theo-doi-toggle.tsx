@@ -184,13 +184,13 @@ export default function TheoDoiToggle({
               <button
                 onClick={() => setDangSuaNv(false)}
                 disabled={pending}
-                className="cursor-pointer text-[11px] text-slate-400 underline decoration-dotted hover:text-slate-600"
+                className="cursor-pointer text-xs text-slate-400 underline decoration-dotted hover:text-slate-600"
               >
                 Hủy
               </button>
             )}
           </div>
-          {error && <p className="mt-0.5 text-[11px] text-red-600">{error}</p>}
+          {error && <p className="mt-0.5 text-xs text-red-600">{error}</p>}
         </div>
       );
     }
@@ -199,7 +199,7 @@ export default function TheoDoiToggle({
     return (
       <div className="text-right">
         <p className="text-xs font-medium text-emerald-600">{nhanTrangThai}</p>
-        <p className="text-[11px] text-slate-400">NV: {ghepTenMa(tenNvDaGiao, assignedTo)}</p>
+        <p className="text-xs text-slate-400">NV: {ghepTenMa(tenNvDaGiao, assignedTo)}</p>
         <div className="mt-0.5 flex items-center justify-end gap-2">
           <button
             onClick={() => {
@@ -209,19 +209,19 @@ export default function TheoDoiToggle({
               setDangSuaNv(true);
             }}
             disabled={pending}
-            className="cursor-pointer text-[11px] text-blue-600 underline decoration-dotted hover:text-blue-800 disabled:opacity-50"
+            className="cursor-pointer text-xs text-blue-600 underline decoration-dotted hover:text-blue-800 disabled:opacity-50"
           >
             Đổi NV
           </button>
           <button
             onClick={boGiao}
             disabled={pending}
-            className="cursor-pointer text-[11px] text-slate-400 underline decoration-dotted hover:text-slate-600 disabled:opacity-50"
+            className="cursor-pointer text-xs text-slate-400 underline decoration-dotted hover:text-slate-600 disabled:opacity-50"
           >
             Bỏ giao
           </button>
         </div>
-        {error && <p className="mt-0.5 text-[11px] text-red-600">{error}</p>}
+        {error && <p className="mt-0.5 text-xs text-red-600">{error}</p>}
       </div>
     );
   }
@@ -238,7 +238,7 @@ export default function TheoDoiToggle({
         />
         {checked ? nhanTrangThai : "Đưa vào kế hoạch tuần"}
       </label>
-      {error && <p className="mt-0.5 text-[11px] text-red-600">{error}</p>}
+      {error && <p className="mt-0.5 text-xs text-red-600">{error}</p>}
     </div>
   );
 }

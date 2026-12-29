@@ -38,11 +38,11 @@ export type NvTuyen = {
 export type TuyenTuan = { tuan: string; ds_tuan: string[]; quy_tac: [number, number][] | null; nv: NvTuyen[] };
 
 export const MAU: Record<LoaiMau, { ten: string; nen: string; chu: string }> = {
-  den: { ten: "Đến hạn mua lại", nen: "#1e40af", chu: "#ffffff" },
-  tre: { ten: "Trễ nhịp", nen: "#f59e0b", chu: "#0f172a" },
-  lan2: { ten: "Mua lần 2", nen: "#93c5fd", chu: "#0f172a" },
-  thau: { ten: "Gọi hàng thầu", nen: "#64748b", chu: "#ffffff" },
-  moi: { ten: "Mở mới", nen: "#047857", chu: "#ffffff" },
+  den: { ten: "Đến hạn mua lại", nen: "#07493f", chu: "#ffffff" },
+  tre: { ten: "Trễ nhịp", nen: "#d1972f", chu: "#0f172a" },
+  lan2: { ten: "Mua lần 2", nen: "#93c2b7", chu: "#0f172a" },
+  thau: { ten: "Gọi hàng thầu", nen: "#94a3b8", chu: "#0f172a" },
+  moi: { ten: "Mở mới", nen: "#3a8a7a", chu: "#ffffff" },
 };
 export const TRANG_THAI: Record<NvTuyen["trang_thai"], { ten: string; tone: "neutral" | "warning" | "success" }> = {
   nhap: { ten: "Nháp", tone: "neutral" },

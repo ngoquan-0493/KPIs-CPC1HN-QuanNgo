@@ -155,7 +155,7 @@ function CanhBaoKiemTra({ canhBao }: { canhBao: CanhBaoKiemTra[] | null }) {
   const coMucCao = canhBao.some((c) => c.muc_do === "cao");
   return (
     <div
-      className={`mt-2 rounded-lg p-2 text-[11px] ${
+      className={`mt-2 rounded-lg p-2 text-xs ${
         coMucCao ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-700"
       }`}
     >
@@ -406,7 +406,7 @@ export default async function AiReviewPage({
                 <Card key={r.id} padding="p-3.5">
                   <div className="mb-1 flex items-center justify-between gap-2">
                     <span
-                      className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium ${
+                      className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${
                         tinhTrangTone(r.tinh_trang_chung ?? "") === "danger"
                           ? "bg-red-100 text-red-700"
                           : tinhTrangTone(r.tinh_trang_chung ?? "") === "warning"
@@ -513,7 +513,7 @@ export default async function AiReviewPage({
                   {g.ssName && (
                     <span className="text-xs text-slate-400">· SS {g.ssName}</span>
                   )}
-                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-500">
+                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-500">
                     {g.items.length} đề xuất
                   </span>
                 </div>
@@ -594,7 +594,7 @@ export default async function AiReviewPage({
                       {r.hanh_dong_de_xuat.map((h, i) => (
                         <li key={i} className="rounded-lg bg-slate-50 p-2">
                           <span
-                            className={`mr-2 inline-block rounded-full px-1.5 py-0.5 text-[10px] font-medium ${
+                            className={`mr-2 inline-block rounded-full px-1.5 py-0.5 text-xs font-medium ${
                               priorityTone(h.uu_tien) === "danger"
                                 ? "bg-red-100 text-red-700"
                                 : priorityTone(h.uu_tien) === "warning"
@@ -639,7 +639,7 @@ export default async function AiReviewPage({
                           {tenTheoMa(r.ma_nhan_vien)}
                         </span>
                         <span
-                          className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium ${
+                          className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${
                             tinhTrangTone(r.tinh_trang_chung ?? "") === "danger"
                               ? "bg-red-100 text-red-700"
                               : tinhTrangTone(r.tinh_trang_chung ?? "") === "warning"
@@ -657,7 +657,7 @@ export default async function AiReviewPage({
                           {r.hanh_dong_de_xuat.map((h, i) => (
                             <li key={i} className="rounded-lg bg-slate-50 p-1.5">
                               <span
-                                className={`mr-1.5 inline-block rounded-full px-1.5 py-0.5 text-[10px] font-medium ${
+                                className={`mr-1.5 inline-block rounded-full px-1.5 py-0.5 text-xs font-medium ${
                                   priorityTone(h.uu_tien) === "danger"
                                     ? "bg-red-100 text-red-700"
                                     : priorityTone(h.uu_tien) === "warning"
@@ -700,7 +700,7 @@ export default async function AiReviewPage({
               return (
                 <div
                   key={f.id}
-                  className="flex flex-col gap-0.5 rounded-xl border border-slate-100 bg-slate-50/70 px-3.5 py-2.5 text-xs"
+                  className="flex flex-col gap-0.5 rounded-xl border border-slate-100 bg-slate-50 px-3.5 py-2.5 text-xs"
                 >
                   <div className="flex items-center justify-between gap-3">
                     <span className="text-slate-700">
@@ -730,7 +730,7 @@ export default async function AiReviewPage({
                               : (f.quyet_dinh_quan_ly ?? f.trang_thai_thuc_hien ?? "—")}
                     </span>
                   </div>
-                  {lyDoHienThi && <p className="text-[11px] text-slate-500">Lý do: {lyDoHienThi}</p>}
+                  {lyDoHienThi && <p className="text-xs text-slate-500">Lý do: {lyDoHienThi}</p>}
                 </div>
               );
             })}

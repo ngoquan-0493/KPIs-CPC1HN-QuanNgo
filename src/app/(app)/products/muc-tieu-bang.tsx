@@ -20,8 +20,8 @@ type Loc = "tat-ca" | "chua-dat" | "cham" | "dat";
 type LapDonState = { dang: boolean; loi?: string; pairs?: LapDonCap[]; ngoai?: LapDonNgoai[] };
 
 const TONE_BAR: Record<TrangThai, string> = {
-  dat: "bg-emerald-500",
-  dung: "bg-sky-500",
+  dat: "bg-blue-700",
+  dung: "bg-blue-400",
   cham: "bg-amber-500",
   "nguy-co": "bg-red-500",
   "khong-dat": "bg-red-500",
@@ -184,7 +184,7 @@ export default function MucTieuBang({
         <div className="overflow-x-auto">
           <table className="w-full min-w-[960px] text-sm">
             <thead>
-              <tr className="bg-slate-50/70 text-left text-xs font-semibold text-slate-500">
+              <tr className="bg-slate-50 text-left text-xs font-semibold text-slate-500">
                 <th className="sticky left-0 z-10 bg-slate-50 px-4 py-2.5">Sản phẩm</th>
                 <th className="px-3 py-2.5 text-right">TH {nhanTruoc}</th>
                 <th className="px-3 py-2.5 text-right">Mục tiêu {nhanKy}</th>
@@ -210,7 +210,7 @@ export default function MucTieuBang({
                   <Fragment key={p.ma_chuan}>
                     <tr
                       onClick={() => toggle(p)}
-                      className="cursor-pointer border-t border-slate-100 transition-colors hover:bg-slate-50/70"
+                      className="cursor-pointer border-t border-slate-100 transition-colors hover:bg-slate-50"
                     >
                       <td className="sticky left-0 z-10 bg-white px-4 py-2.5">
                         <div className="flex items-start gap-2">

@@ -28,7 +28,7 @@ export default async function CungTuyenPage({ searchParams }: { searchParams: Pr
   if (tq && tq.ds_tuan.length && (!tq.ds_tuan.includes(xin) || (!sp.tuan && tuanMacDinh(tq.ds_tuan) !== xin))) ({ tq, loi } = await doc(tuanMacDinh(tq.ds_tuan)!));
 
   const khung = (nd: React.ReactNode, tuan?: string, nut?: React.ReactNode) => (
-    <div className="mx-auto max-w-[1600px] p-6 lg:p-8">
+    <div className="mx-auto max-w-[1760px] p-4 sm:p-6">
       <PageHeader title="Cung tuyến" description={tuan ? `Tuần ${tenTuan(tuan)}` : "Lịch ghé khách theo tuần"} actions={nut} />
       {nd}
     </div>

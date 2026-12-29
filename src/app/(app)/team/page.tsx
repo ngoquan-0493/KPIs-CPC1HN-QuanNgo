@@ -52,7 +52,7 @@ export default async function TeamPage() {
   const totalNv = rows.filter((r) => r["Vị trí"] !== "ASM" && r["Vị trí"] !== "SS").length;
 
   return (
-    <div className="mx-auto max-w-[1600px] p-6 lg:p-8">
+    <div className="mx-auto max-w-[1760px] p-4 sm:p-6">
       <PageHeader
         title="Quản lý đội nhóm"
         description={`${totalNv} nhân viên · ${tree.size} nhóm ASM`}
@@ -74,7 +74,7 @@ export default async function TeamPage() {
           return (
             <Card key={asm}>
               <div className="mb-4 flex items-center gap-2.5 border-b border-slate-100 pb-3.5">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl o-icon">
+                <span className="shrink-0 text-[var(--muc)]">
                   <IconUsers className="h-6 w-6" />
                 </span>
                 <div className="min-w-0">
@@ -88,9 +88,8 @@ export default async function TeamPage() {
               </div>
               <div className="space-y-4">
                 {[...ssMap.entries()].map(([ss, members]) => (
-                  <div key={ss} className="rounded-xl bg-slate-50/70 p-3.5">
+                  <div key={ss} className="rounded-xl bg-slate-50 p-3.5">
                     <p className="mb-2.5 flex items-center gap-2 text-sm font-medium text-slate-700">
-                      <span className="vien-nang shrink-0" />
                       {ghepTenMa(ss, ssCodeByKey.get(ss))}
                       <span className="text-xs font-normal text-slate-400">
                         ({members.length} NV)

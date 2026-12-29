@@ -83,7 +83,7 @@ function KhachHangRuiRoTable({
   const countP2 = rows.filter((r) => r.muc_do_rui_ro === "P2").length;
   return (
     <div className="mt-3">
-      <div className="mb-2 flex flex-wrap gap-2 text-[11px]">
+      <div className="mb-2 flex flex-wrap gap-2 text-xs">
         <span className="rounded-full bg-slate-100 px-2 py-0.5 font-medium text-slate-600">
           Tổng {rows.length} khách
         </span>
@@ -99,7 +99,7 @@ function KhachHangRuiRoTable({
         )}
       </div>
       <div className="data-table max-h-72 overflow-y-auto rounded-xl border border-slate-200">
-        <table className="w-full text-left text-[11px]">
+        <table className="w-full text-left text-xs">
           <thead className="sticky top-0 bg-slate-100 text-slate-500">
             <tr>
               <th className="px-2 py-1.5 font-medium">Khách hàng</th>
@@ -259,7 +259,7 @@ export function DeXuatCard({
         <button
           disabled={isPending}
           onClick={handleApprove}
-          className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-emerald-700 disabled:opacity-50"
+          className="rounded-lg bg-blue-700 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-blue-800 disabled:opacity-50"
         >
           Duyệt
         </button>
@@ -310,7 +310,7 @@ export function DeXuatCard({
             <button
               disabled={isPending || !maKhachDieuChinh.trim()}
               onClick={handleDieuChinhSubmit}
-              className="rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-amber-700 disabled:opacity-50"
+              className="rounded-lg bg-blue-700 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-blue-800 disabled:opacity-50"
             >
               Xác nhận điều chỉnh
             </button>
@@ -489,11 +489,11 @@ function DonHangDoiChieuList({ rows, loading }: { rows: DonHangDoiChieu[] | null
   const tongDoanhThu = rows.reduce((s, r) => s + (r.doanh_thu ?? 0), 0);
   return (
     <div className="mt-2 max-h-56 space-y-1.5 overflow-y-auto rounded-xl border border-slate-200 bg-slate-50 p-2">
-      <div className="rounded-lg bg-emerald-50 px-2 py-1.5 text-[11px] font-medium text-emerald-800">
+      <div className="rounded-lg bg-emerald-50 px-2 py-1.5 text-xs font-medium text-emerald-800">
         Tổng doanh thu trong khoảng thời gian: {formatTien(tongDoanhThu)}
       </div>
       {rows.map((r, i) => (
-        <div key={i} className="rounded-lg bg-white p-2 text-[11px] shadow-sm">
+        <div key={i} className="rounded-lg bg-white p-2 text-xs shadow-sm">
           <div className="flex items-center justify-between gap-2">
             <span className="font-medium text-slate-800">{r.ten_khach ?? r.ma_khach ?? "—"}</span>
             <span className="shrink-0 text-slate-400">{r.ngay ?? "—"}</span>
@@ -548,7 +548,7 @@ function DoiChieuTomTat({
   if (maKhachList.length > 0) {
     return (
       <div className="mt-2 space-y-1.5 rounded-xl border border-slate-200 bg-slate-50 p-2">
-        <p className="text-[11px] font-medium text-slate-600">
+        <p className="text-xs font-medium text-slate-600">
           Đề xuất nêu rõ khách hàng cần tập trung — đối chiếu riêng từng khách:
         </p>
         {maKhachList.map((ma) => {
@@ -556,7 +556,7 @@ function DoiChieuTomTat({
           const tongDoanhThu = donHang.reduce((s, r) => s + (r.doanh_thu ?? 0), 0);
           const ten = donHang[0]?.ten_khach ?? null;
           return (
-            <div key={ma} className="rounded-lg bg-white p-2 text-[11px] shadow-sm">
+            <div key={ma} className="rounded-lg bg-white p-2 text-xs shadow-sm">
               <p className="font-medium text-slate-800">
                 {ma}
                 {ten ? ` — ${ten}` : ""}
@@ -589,7 +589,7 @@ function DoiChieuTomTat({
 
   const tongDoanhThu = donHangRows.reduce((s, r) => s + (r.doanh_thu ?? 0), 0);
   return (
-    <div className="mt-2 rounded-xl bg-slate-50 p-2 text-[11px] text-slate-700">
+    <div className="mt-2 rounded-xl bg-slate-50 p-2 text-xs text-slate-700">
       Đề xuất chung chung — tổng quan trong tuần: <span className="font-medium">{donHangRows.length}</span> đơn hàng ·{" "}
       <span className="font-medium text-emerald-700">{formatTien(tongDoanhThu)}</span> doanh thu
     </div>
@@ -701,7 +701,7 @@ export function XacNhanKetQuaCard({
           <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
             <Badge tone={nhanNv.tone}>{nhanNv.text}</Badge>
             {hanHoanThanh && (
-              <span className={`text-[11px] ${isOverdue ? "font-medium text-red-600" : "text-slate-400"}`}>
+              <span className={`text-xs ${isOverdue ? "font-medium text-red-600" : "text-slate-400"}`}>
                 Hạn hoàn thành: {hanHoanThanh}
                 {isOverdue ? " (đã quá hạn — có thể xác nhận thay)" : ""}
               </span>
@@ -743,7 +743,7 @@ export function XacNhanKetQuaCard({
         <div className="mt-1.5 flex flex-wrap gap-3">
           <button
             onClick={handleToggleDonHang}
-            className="text-[11px] font-medium text-emerald-700 hover:underline"
+            className="text-xs font-medium text-emerald-700 hover:underline"
           >
             {showDonHang ? "Ẩn danh sách đơn hàng ▲" : "Xem toàn bộ danh sách đơn hàng ▼"}
           </button>
@@ -772,7 +772,7 @@ export function XacNhanKetQuaCard({
             <button
               disabled={isPending || !lyDoChinhSua.trim()}
               onClick={handleRevert}
-              className="rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-amber-700 disabled:opacity-50"
+              className="rounded-lg bg-blue-700 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-blue-800 disabled:opacity-50"
             >
               Xác nhận đưa về chờ duyệt
             </button>
@@ -943,7 +943,7 @@ export function NvDeXuatCard({
           <button
             disabled={isPending}
             onClick={handleXacNhan}
-            className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-emerald-700 disabled:opacity-50"
+            className="rounded-lg bg-blue-700 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-blue-800 disabled:opacity-50"
           >
             ✓ Xác nhận, tôi sẽ làm
           </button>
@@ -981,7 +981,7 @@ export function NvDeXuatCard({
             <button
               disabled={isPending || !lyDo.trim()}
               onClick={handleSua}
-              className="rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-amber-700 disabled:opacity-50"
+              className="rounded-lg bg-blue-700 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-blue-800 disabled:opacity-50"
             >
               Gửi yêu cầu chỉnh sửa
             </button>

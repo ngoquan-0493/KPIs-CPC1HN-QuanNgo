@@ -104,7 +104,7 @@ export default function ThauCapNhat() {
   if (!mo)
     return (
       <div className="-mt-3 mb-5 flex sm:justify-end">
-        <button type="button" onClick={() => setMo(true)} className={`${NUT} bg-blue-600 text-white hover:bg-blue-700`}>
+        <button type="button" onClick={() => setMo(true)} className={`${NUT} bg-blue-700 text-white hover:bg-blue-800`}>
           Cập nhật báo cáo thầu
         </button>
       </div>
@@ -288,7 +288,7 @@ export default function ThauCapNhat() {
                     router.refresh();
                   })
                 }
-                className={`${NUT} bg-blue-600 text-white hover:bg-blue-700`}
+                className={`${NUT} bg-blue-700 text-white hover:bg-blue-800`}
               >
                 Thay dữ liệu bằng file này
               </button>

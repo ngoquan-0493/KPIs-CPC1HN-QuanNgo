@@ -154,7 +154,7 @@ export default async function KeHoach2027Page({ searchParams }: { searchParams: 
   const laAsm = viTri === "ASM";
   if (!laAsm && viTri !== "SS")
     return (
-      <div className="mx-auto max-w-[1600px] p-6 lg:p-8">
+      <div className="mx-auto max-w-[1760px] p-4 sm:p-6">
         <PageHeader title="Kế hoạch 2027" description="Trang dành cho ASM và SS" />
         <Card>
           <EmptyState>Trang này chỉ dành cho ASM và SS. Việc cần làm của anh/chị nằm ở mục Kế hoạch tháng.</EmptyState>
@@ -165,7 +165,7 @@ export default async function KeHoach2027Page({ searchParams }: { searchParams: 
   const tab = tabs.find((t) => t.key === sp.tab)?.key ?? "tong-quan";
   const url = taoUrl(sp);
   return (
-    <div className="mx-auto max-w-[1600px] p-6 lg:p-8">
+    <div className="mx-auto max-w-[1760px] p-4 sm:p-6">
       <PageHeader
         title="Kế hoạch 2027"
         description="Độ phủ, sản lượng và doanh thu theo từng khách hàng, sản phẩm"

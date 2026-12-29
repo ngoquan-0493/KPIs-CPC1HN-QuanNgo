@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { formatVnd, normalizeChannel } from "@/lib/sales-channel";
-import { ghepTenMa } from "@/lib/display";
+import { formatNgay, ghepTenMa } from "@/lib/display";
 import { getCurrentEmployee } from "@/lib/current-employee";
 import SsFilter from "@/components/ss-filter";
 import NvFilter from "@/components/nv-filter";
@@ -90,8 +90,8 @@ function renderDelta(thangNay: number, thangTruoc: number) {
   }
   const pct = ((thangNay - thangTruoc) / thangTruoc) * 100;
   if (Math.abs(pct) < 1) return <span className="text-slate-400">– Không đổi</span>;
-  if (pct > 0) return <span className="text-emerald-600">▲ {pct.toFixed(0)}% so với tháng trước</span>;
-  return <span className="text-red-600">▼ {Math.abs(pct).toFixed(0)}% so với tháng trước</span>;
+  if (pct > 0) return <span className="text-emerald-600">▲ {pct.toFixed(0)}% so tháng trước</span>;
+  return <span className="text-red-600">▼ {Math.abs(pct).toFixed(0)}% so tháng trước</span>;
 }
 
 const MAX_HIEN_THI = 200;
@@ -207,7 +207,7 @@ export default async function CustomersPage({
   const tongSoKhopBoLoc = dash?.total_matched ?? 0;
 
   return (
-    <div className="mx-auto max-w-[1600px] p-6 lg:p-8">
+    <div className="mx-auto max-w-[1760px] p-4 sm:p-6">
       <PageHeader
         title="Khách hàng"
         description={
@@ -280,7 +280,7 @@ export default async function CustomersPage({
         )}
         {daLoc && khachRows.length > 0 && (
           <div className="overflow-x-auto">
-            <table className="data-table w-full text-left text-sm">
+            <table className="data-table co-dinh w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-slate-200 text-xs text-slate-500">
                   <th className="px-4 py-2.5 font-medium">Khách hàng</th>
@@ -291,7 +291,7 @@ export default async function CustomersPage({
                   <th className="px-3 py-2.5 font-medium">Mức độ rủi ro</th>
                   <th className="px-3 py-2.5 font-medium">Cần lặp đơn</th>
                   <th className="px-3 py-2.5 font-medium">Mua gần nhất</th>
-                  <th className="px-3 py-2.5 font-medium">Doanh thu tháng này</th>
+                  <th className="px-3 py-2.5 text-right font-medium">Doanh thu tháng này</th>
                   <th className="px-4 py-2.5 font-medium">Chi tiết</th>
                 </tr>
               </thead>
@@ -303,7 +303,7 @@ export default async function CustomersPage({
                   const dtThangTruoc = k.doanh_thu_thang_truoc ?? 0;
                   return (
                     <tr key={k.ma_khach} className="border-b border-slate-100 align-top last:border-0">
-                      <td className="px-4 py-2.5">
+                      <td className="min-w-56 px-4 py-2.5">
                         <p className="font-medium text-slate-900">{ghepTenMa(k.ten_khach, k.ma_khach)}</p>
                         <p className="mt-0.5 text-xs text-slate-400">
                           Tổng lũy kế: {formatVnd(k.tong_doanh_thu_luy_ke ?? 0)}
@@ -314,9 +314,9 @@ export default async function CustomersPage({
                           </Badge>
                         )}
                       </td>
-                      <td className="px-3 py-2.5 text-slate-700">{k.tinh || "—"}</td>
-                      <td className="px-3 py-2.5 text-slate-700">{normalizeChannel(k.nhom_khach_hang)}</td>
-                      <td className="px-3 py-2.5 text-slate-700">
+                      <td className="px-3 py-2.5 whitespace-nowrap text-slate-700">{k.tinh || "—"}</td>
+                      <td className="px-3 py-2.5 whitespace-nowrap text-slate-700">{normalizeChannel(k.nhom_khach_hang)}</td>
+                      <td className="min-w-32 px-3 py-2.5 text-slate-700">
                         {k.ma_nhan_vien_phu_trach
                           ? ghepTenMa(nameByCode.get(nvCode), k.ma_nhan_vien_phu_trach)
                           : "—"}
@@ -356,8 +356,8 @@ export default async function CustomersPage({
                           "—"
                         )}
                       </td>
-                      <td className="px-3 py-2.5 text-slate-700">{k.ngay_mua_gan_nhat || "—"}</td>
-                      <td className="px-3 py-2.5 tabular-nums text-slate-700">
+                      <td className="px-3 py-2.5 tabular-nums text-slate-700">{formatNgay(k.ngay_mua_gan_nhat)}</td>
+                      <td className="px-3 py-2.5 text-right tabular-nums text-slate-700">
                         <p>{formatVnd(dtThangNay)}</p>
                         <p className="mt-0.5 text-xs">{renderDelta(dtThangNay, dtThangTruoc)}</p>
                       </td>

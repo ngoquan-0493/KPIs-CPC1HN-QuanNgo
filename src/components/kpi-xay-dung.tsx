@@ -223,7 +223,7 @@ function KpiRowForm({
             placeholder="Ngưỡng hoàn thành nhóm (vd: 3)"
             className={`w-full ${inputClass}`}
           />
-          <p className="mt-0.5 text-[10px] text-slate-400">
+          <p className="mt-0.5 text-xs text-slate-400">
             Số dòng tối thiểu trong nhóm &quot;{cauHinh.nhan}&quot; cần đạt để được 100% điểm cả
             nhóm tháng này — áp dụng chung cho mọi dòng cùng nhóm, không phải riêng dòng này.
           </p>
@@ -253,7 +253,7 @@ function KpiRowForm({
           className={`w-full ${inputClass}`}
         />
         {cauHinh?.canNguongNhom && (
-          <p className="mt-0.5 text-[10px] text-slate-400">
+          <p className="mt-0.5 text-xs text-slate-400">
             Đây là điểm kế hoạch cho CẢ NHÓM &quot;{cauHinh.nhan}&quot; tháng này, không phải riêng
             dòng này — áp dụng chung cho mọi dòng cùng nhóm.
           </p>
@@ -670,7 +670,7 @@ export default function KpiXayDung({
                               <td className="py-2 pr-3 text-slate-800">
                                 {moTaDong(row, row.ma_khach ? tenKhachMap[row.ma_khach] ?? null : null)}
                                 {row.ghi_chu_duyet && row.trang_thai_duyet === "tu_choi" && (
-                                  <p className="mt-0.5 text-[11px] text-red-600">
+                                  <p className="mt-0.5 text-xs text-red-600">
                                     Lý do từ chối: {row.ghi_chu_duyet}
                                   </p>
                                 )}

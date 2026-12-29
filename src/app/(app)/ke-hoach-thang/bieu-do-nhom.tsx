@@ -14,9 +14,9 @@ const LOAI: { ma: Loai; ten: string; mau: string }[] = [
   { ma: "den_han", ten: "Đến hạn mua lại", mau: "bg-blue-800" },
   { ma: "tre", ten: "Trễ nhịp", mau: "bg-amber-500" },
   { ma: "lan2", ten: "Mua lần 2", mau: "bg-blue-300" },
-  { ma: "thau", ten: "Gọi hàng thầu", mau: "bg-slate-500" },
-  { ma: "mo_moi", ten: "Mở mới", mau: "bg-emerald-500" },
-  { ma: "khac", ten: "Lặp đơn quản lý thêm", mau: "bg-violet-400" },
+  { ma: "thau", ten: "Gọi hàng thầu", mau: "bg-[#94a3b8]" },
+  { ma: "mo_moi", ten: "Mở mới", mau: "bg-blue-500" },
+  { ma: "khac", ten: "Lặp đơn quản lý thêm", mau: "bg-slate-300" },
 ];
 
 function giaTri(n: NvThang, l: Loai): number {
@@ -28,7 +28,7 @@ function giaTri(n: NvThang, l: Loai): number {
 const cong = (ds: NvThang[], f: (n: NvThang) => number) => ds.reduce((s, n) => s + f(n), 0);
 const phanTram = (a: number, b: number) => (b > 0 ? `${so(Math.round((a / b) * 100))}%` : "–");
 const mauPt = (a: number, b: number) => (b <= 0 ? "text-slate-500" : a / b < 0.6 ? "text-amber-700" : a / b >= 0.9 ? "text-emerald-700" : "text-slate-900");
-const COT = "grid grid-cols-[7.5rem_minmax(0,1fr)_3.5rem] items-center gap-x-3 sm:grid-cols-[10rem_minmax(0,1fr)_2.75rem_4rem]";
+const COT = "grid grid-cols-[7.5rem_minmax(0,1fr)_3.5rem] items-center gap-x-3 sm:grid-cols-[12.5rem_minmax(0,1fr)_3rem_4rem]";
 
 function SoTong({ v, nhan, canhBao }: { v: string; nhan: string; canhBao?: boolean }) {
   return (

@@ -280,7 +280,7 @@ export default async function TheoDoiSection({
                 return (
                   <div
                     key={item.maSanPham}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50/60 px-3 py-2"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50 px-3 py-2"
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
