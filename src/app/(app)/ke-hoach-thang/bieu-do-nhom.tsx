@@ -74,7 +74,7 @@ export default function BieuDoNhom({ nv, lienKet }: { nv: NvThang[]; lienKet: Re
         </div>
       </Card>
 
-      <div className="mb-2 flex flex-wrap gap-2" role="group" aria-label="Loại việc">
+      <div className="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label="Loại việc">
         {[{ ma: "" as const, ten: "Tất cả", mau: "", tong: dt }, ...loai].map((l) => (
           <button
             key={l.ma || "tat-ca"}
@@ -88,10 +88,10 @@ export default function BieuDoNhom({ nv, lienKet }: { nv: NvThang[]; lienKet: Re
             <span className="tabular-nums text-slate-500">{trieuDong(l.tong)}</span>
           </button>
         ))}
+        <p className="min-w-0 flex-[1_1_20rem] pl-1 text-xs text-slate-600">
+          {chon ? "Đơn vị triệu đồng. Thanh chỉ còn loại việc đang chọn." : "Đơn vị triệu đồng. Vạch đen là mức Kế hoạch 2027 cần trong tháng. Bấm một loại việc để chỉ xem loại đó."}
+        </p>
       </div>
-      <p className="mb-4 text-xs text-slate-500">
-        {chon ? "Đơn vị triệu đồng. Thanh chỉ còn loại việc đang chọn." : "Đơn vị triệu đồng. Vạch đen là mức Kế hoạch 2027 cần trong tháng. Bấm một loại việc để chỉ xem loại đó."}
-      </p>
 
       <div className={`grid items-start gap-4 ${nhom.length > 1 ? "xl:grid-cols-2" : ""}`}>
         {nhom.map(([m, t]) => {

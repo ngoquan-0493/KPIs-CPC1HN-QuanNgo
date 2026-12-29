@@ -58,15 +58,15 @@ export default function KeHoachNhanVien({ thang, nv, dsNv, ds, kpi, viTri }: { t
     <>
       <Card className="mb-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
+          <div className="min-w-0 flex-[1_1_24rem]">
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <h2 className="tieu-de text-xl font-bold text-slate-900">{nv.ten}</h2>
               <Badge tone={tt.tone}>{tt.ten}</Badge>
+              <p className="min-w-0 flex-[1_1_20rem] text-sm text-slate-600">
+                {so(nv.giao)} dòng việc với {so(nv.khach)} khách, chỉ tiêu {trieuDong(nv.dt)} triệu. Dự kiến đạt {trieuDong(nv.dk)} trên {trieuDong(nv.ke_hoach)} triệu của Kế hoạch 2027
+                {nv.ke_hoach > nv.dk ? `, còn thiếu ${trieuDong(nv.ke_hoach - nv.dk)} triệu cần bù bằng mở mới.` : "."}
+              </p>
             </div>
-            <p className="mt-1 text-sm text-slate-600">
-              {so(nv.giao)} dòng việc với {so(nv.khach)} khách, chỉ tiêu {trieuDong(nv.dt)} triệu. Dự kiến đạt {trieuDong(nv.dk)} trên {trieuDong(nv.ke_hoach)} triệu của Kế hoạch 2027
-              {nv.ke_hoach > nv.dk ? `, còn thiếu ${trieuDong(nv.ke_hoach - nv.dk)} triệu cần bù bằng mở mới.` : "."}
-            </p>
             {nv.nhap > 0 && nv.duyet > 0 && <p className="mt-1 text-sm text-amber-700">Có thay đổi sau lần duyệt trước. Chỉ tiêu KPIs giữ số cũ cho đến khi duyệt lại.</p>}
             {quanLy && !laAsm && nv.duyet > 0 && <p className="mt-1 text-sm text-slate-500">Kế hoạch đã duyệt. Cần sửa thì báo ASM.</p>}
           </div>

@@ -26,7 +26,7 @@ function Bang({
   const dong = (r: DongTong, ten: React.ReactNode, dam: boolean) => {
     const tt = trangThaiGom(r.dtq, r.dmq, d.tyLe, d.tl, d.coSo);
     return (
-      <tr key={String(ten) + (dam ? "t" : "")} className={dam ? "bg-slate-50 font-semibold text-slate-900" : "border-t border-slate-100 text-slate-700 hover:bg-slate-50"}>
+      <tr key={dam ? "tong" : nhan(r)} className={dam ? "bg-slate-50 font-semibold text-slate-900" : "border-t border-slate-100 text-slate-700 hover:bg-slate-50"}>
         <td className="whitespace-nowrap px-3 py-2">{ten}</td>
         <td className={TD}>{so(r.khach)}</td>
         <td className={TD}>{so(r.diem)}</td>
@@ -101,7 +101,7 @@ function Bang({
   );
 }
 
-export default function TongQuanTab({ tq, url }: { tq: TongQuan; url: (thay: Record<string, string>) => string }) {
+export default function TongQuanTab({ tq, url, urlTu }: { tq: TongQuan; url: (thay: Record<string, string>) => string; urlTu: (thay: Record<string, string>) => string }) {
   const t = tq.tong;
   if (!t || !t.diem) return <Card>Không có dòng kế hoạch nào khớp bộ lọc. Bỏ bớt bộ lọc để xem tiếp.</Card>;
   const { quy, tyLe } = thoiGianQuy(tq.tl.ngay_chot ?? "2027-01-01");
@@ -158,9 +158,8 @@ export default function TongQuanTab({ tq, url }: { tq: TongQuan; url: (thay: Rec
         <p className="text-sm text-slate-500">Doanh thu phát sinh ở khách hoặc sản phẩm chưa có trong kế hoạch: {trieu(tq.ngoai_kh)} triệu.</p>
       )}
       {tq.ss.length > 1 && <Bang tieuDe="Theo nhóm SS" cot="Nhóm SS" ds={tq.ss} tong={t} nhan={(r) => r.ten_ss ?? "Chưa rõ nhóm"} link={(r) => url({ ss: r.ma_ss ?? "", nv: "" })} d={d} />}
-      <Bang tieuDe="Theo nhóm sản phẩm" cot="Nhóm" ds={tq.nhom} tong={t} nhan={(r) => `Nhóm ${r.nhom ?? "?"}`} link={(r) => url({ nhom: r.nhom ?? "", tab: "san-pham" })} d={d} />
-      <Bang tieuDe="Theo kênh" cot="Kênh" ds={tq.kenh} tong={t} nhan={(r) => r.kenh ?? "Chưa rõ kênh"} link={(r) => url({ kenh: r.kenh ?? "", tab: "chi-tiet" })} d={d} />
-      <Bang tieuDe="Theo xu hướng mua" cot="Xu hướng" ds={tq.loai} tong={t} nhan={(r) => r.loai ?? "?"} link={(r) => url({ loai: r.loai ?? "", tab: "chi-tiet" })} d={d} />
+      <Bang tieuDe="Theo kênh" cot="Kênh" ds={tq.kenh} tong={t} nhan={(r) => r.kenh ?? "Chưa rõ kênh"} link={(r) => urlTu({ kenh: r.kenh ?? "", tab: "chi-tiet" })} d={d} />
+      <Bang tieuDe="Theo xu hướng mua" cot="Xu hướng" ds={tq.loai} tong={t} nhan={(r) => r.loai ?? "?"} link={(r) => urlTu({ loai: r.loai ?? "", tab: "chi-tiet" })} d={d} />
       <p className="text-xs text-slate-400">Doanh thu chưa VAT, đơn vị triệu đồng. Sản lượng không tính dòng gộp C-GOP.</p>
     </div>
   );

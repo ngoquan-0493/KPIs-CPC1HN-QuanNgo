@@ -984,6 +984,9 @@ không), sau đó nhờ user xoá thư mục `_to_delete` khi xong việc. Các 
 - Tìm kiếm (24/12/2026, migration `kh27_tim_kiem_khong_dau_goi_y`): `_kh27_khop(ma, ten, q)` bỏ dấu và dấu câu, đủ mọi từ, không cần thứ tự;
   các từ phải cùng nằm trong sản phẩm hoặc cùng trong khách. Dùng ở `_kh27_loc`, `kh27_tim`, `kh27_goi_y` (gợi ý ở `o-tim-kiem.tsx`).
   Tìm/chọn theo sản phẩm: `kh27_ds` không kèm dòng nền xám của khách có thầu; Ma trận phủ lọc khách có sản phẩm đó và vẫn hiện đủ các ô.
+- Ô tìm kiếm (29/12/2026): gợi ý từ ký tự đầu, khớp nhất lên trước (`k` trong `kh27_goi_y`: 0 đúng tên/mã ... 4 giữa từ). Enter/nút Tìm không tự gộp nhiều sản phẩm, phải chọn 1 gợi ý (Quân bỏ dòng "Xem gộp").
+- Thông tin sản phẩm (29/12/2026): tab Tổng quan khi có `sp` hoặc `q` chỉ khớp sản phẩm thì hiện `thong-tin-san-pham.tsx`, dữ liệu từ RPC `kh27_thong_tin_sp`.
+  Nút quay lại (`quay-lai.tsx`) dùng query `tu` = màn hình trước. Bộ lọc tỉnh: `tinh` trong `_kh27_loc` ("?" = chưa rõ tỉnh).
 - Chi tiết: project doc `claude/ke-hoach-2027-dong-bo-sheet-supabase-web.md`.
 
 ## 18. Đồng bộ sale tháng hiện tại: tách workflow nạp theo lô (21/12/2026)
@@ -1032,6 +1035,7 @@ không), sau đó nhờ user xoá thư mục `_to_delete` khi xong việc. Các 
 - Menu: `src/components/thanh-menu.tsx` + `nav-links.tsx`. Từ 1280px là menu ngang (từ 1440px có icon), nhỏ hơn thì thanh menu ở đáy màn hình. Tên mục, icon, thứ tự: sửa ở `src/lib/muc.ts`.
 - Cỡ chữ: nội dung bảng `text-sm` 14px, chữ phụ và đầu bảng `text-xs` 13px, màn hình từ 1700px tự lên 15px và 14px. Không dùng cỡ nhỏ hơn 13px trong nội dung trang.
 - Bảng: số căn phải và có `tabular-nums` (tự không xuống dòng); ngày dùng `formatNgay` (dd/mm/yyyy). Bảng nhiều cột thêm class `co-dinh`: giữ cột đầu khi kéo ngang, tên cột tự xuống dòng khi thiếu chỗ.
+- Dòng giải thích của trang và của từng khối nằm cùng dòng với tiêu đề (Quân chốt 29/12/2026): truyền qua `description` của `PageHeader`, `SectionHeading`, không đặt thẻ `<p>` riêng bên dưới. Điện thoại tự xuống dòng.
 - Khung trang: `mx-auto max-w-[1760px] p-4 sm:p-6`. Dùng `PageHeader`, `SectionHeading`, `StatCard`, `Badge`, `EmptyState` từ `src/components/ui.tsx` và `.thanh-tab`, `.tab`, `.dang-chon` cho tab.
 
 ## 21. Gộp mục KPI vào Kế hoạch tháng (27/12/2026)

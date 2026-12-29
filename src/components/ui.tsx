@@ -25,7 +25,7 @@ export function Card({
 // Dau trang nam o khung-muc.tsx (client) vi mau va tranh lay theo muc dang mo.
 export { PageHeader } from "@/components/khung-muc";
 
-/** Tieu de khoi. `icon` tuy chon, cung 1 mau chu dao. */
+/** Tieu de khoi, giai thich nam cung dong ngay sau tieu de (thieu cho moi xuong dong). `icon` tuy chon, cung 1 mau chu dao. */
 export function SectionHeading({
   title,
   description,
@@ -41,14 +41,14 @@ export function SectionHeading({
 }) {
   return (
     <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-      <div className="flex items-center gap-2.5">
-        {icon && <span className="shrink-0 text-[var(--muc)] [&>svg]:h-5 [&>svg]:w-5">{icon}</span>}
-        <h2 className="tieu-de text-base font-bold text-slate-900">{title}</h2>
-        {count != null && (
-          <span className="text-sm tabular-nums text-slate-500">{count}</span>
-        )}
+      <div className="flex min-w-0 flex-[1_1_16rem] items-start gap-2.5">
+        {icon && <span className="mt-0.5 shrink-0 text-[var(--muc)] [&>svg]:h-5 [&>svg]:w-5">{icon}</span>}
+        <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 gap-y-0.5">
+          {title && <h2 className="tieu-de text-base font-bold text-slate-900">{title}</h2>}
+          {count != null && <span className="text-sm tabular-nums text-slate-500">{count}</span>}
+          {description && !actions && <p className="min-w-0 flex-[1_1_18rem] text-sm text-slate-600">{description}</p>}
+        </div>
       </div>
-      {description && !actions && <p className="text-xs text-slate-500">{description}</p>}
       {actions}
     </div>
   );

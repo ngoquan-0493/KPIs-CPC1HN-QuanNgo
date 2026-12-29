@@ -186,16 +186,16 @@ export default function TuyenNhanVien({ tuan, nv, quanLy, ngayDau }: { tuan: str
   return (
     <>
       <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="min-w-0 flex-[1_1_24rem]">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <h2 className="tieu-de text-xl font-bold text-slate-900">{nv.ten}</h2>
             <Badge tone={tt.tone}>{tt.ten}</Badge>
+            <p className="min-w-0 flex-[1_1_20rem] text-sm text-slate-600">
+              {ghe.length - chua.length}/{ghe.length} lượt ghé tuần này đã có ngày.
+              {duocSua && <span className="max-md:hidden"> Kéo khách thả sang buổi hoặc ngày khác để đổi lịch.</span>}
+              {duocSua && <span className="md:hidden"> Đổi buổi, đổi ngày bằng ô chọn ở từng khách.</span>}
+            </p>
           </div>
-          <p className="mt-1 text-sm text-slate-600">
-            {ghe.length - chua.length}/{ghe.length} lượt ghé tuần này đã có ngày.
-            {duocSua && <span className="max-md:hidden"> Kéo khách thả sang buổi hoặc ngày khác để đổi lịch.</span>}
-            {duocSua && <span className="md:hidden"> Đổi buổi, đổi ngày bằng ô chọn ở từng khách.</span>}
-          </p>
           {nv.trang_thai === "nhap" && nv.ly_do && <p className="mt-1 text-sm text-amber-700">Quản lý trả lại: {nv.ly_do}</p>}
           {nv.chua_co_tuyen > 0 && <p className="mt-1 text-sm text-amber-700">{nv.chua_co_tuyen} khách có chỉ tiêu nhưng chưa có trong tuyến tháng. Bấm Xếp lại cả tháng để thêm vào.</p>}
         </div>

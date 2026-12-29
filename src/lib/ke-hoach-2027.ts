@@ -91,6 +91,7 @@ export type TongQuan = {
   tl: Record<string, string>;
   nv: Nv[] | null;
   ngoai_kh: number | null;
+  tinh?: string[] | null;
 };
 
 export type DongGom = {
@@ -122,12 +123,40 @@ export type MaTran = {
   ds: { ma: string; ten: string | null; md: number; nv: string | null; o: Record<string, string> }[];
 };
 
+/** 1 dong khach x san pham cua man Thong tin san pham (RPC kh27_thong_tin_sp). tinh "?" = chua ro tinh. */
+export type DongSp = {
+  id: number;
+  kh: string;
+  ten: string | null;
+  tinh: string;
+  sp: string;
+  kenh: string | null;
+  nv: string | null;
+  ten_nv: string | null;
+  ss: string | null;
+  ten_ss: string | null;
+  loai: string;
+  cuoi: string | null;
+  sl26: number;
+  dt26: number;
+  uoc: number;
+  du: number;
+  mt: number;
+  md: number;
+  q: (number | null)[];
+  gia: number;
+  tn: number;
+  dtn: number;
+};
+/** la_sp = false: tu khoa khop ca khach hang, hoac khong co dong nao. */
+export type ThongTinSp = { la_sp: boolean; sp?: { ma: string; ten: string; nhom: string; gia: number | null; gop: boolean | null }[]; ds?: DongSp[] };
+
 export type DongBo = { xong_luc: string | null; cho: boolean; loi: string | null; sheet: string } | null;
 export type ThietLap = { khoa: string; nhan: string; gia_tri: string; kieu: string };
 export type LichSu = { id: number; luc: string; nguon: string; boi: string | null; bang: string; khoa: string; cot: string; cu: string | null; moi: string | null; mo_ta: string | null; hoan_tac_duoc?: boolean; dong_da_bo?: boolean | null };
 /** Ket qua RPC kh27_goi_y: goi y khi go tim kiem, kem ten cua khach/san pham dang loc theo ma. */
-export type MucGoiY = { ma: string; ten: string; phu: string | null; so: number };
-export type GoiY = { sp: MucGoiY[]; khach: MucGoiY[]; ten_sp: string | null; ten_khach: string | null };
+export type MucGoiY = { ma: string; ten: string; phu: string | null; so: number; /** Do khop: 0 dung ten hoac ma, so cang lon khop cang long. */ k?: number };
+export type GoiY = { sp: MucGoiY[]; khach: MucGoiY[]; tong_sp?: number; tong_khach?: number; ten_sp: string | null; ten_khach: string | null };
 export type KetQuaTim = { ma: string; ten: string; phu: string | null; gia?: number | null };
 
 export const XU_HUONG = ["Tăng", "Mới", "Ổn định", "Ít đơn", "Giảm", "Ngừng mua", "Thầu", "Thầu mới", "Mở mới", "ASM khác bán"];
@@ -144,7 +173,16 @@ export const TABS = [
   { key: "thiet-lap", label: "Thiết lập" },
 ] as const;
 
-export type ThamSo = Partial<Record<"tab" | "ss" | "nv" | "nhom" | "kenh" | "loai" | "tt" | "tay" | "q" | "sap" | "trang" | "khach" | "sp", string>>;
+export type ThamSo = Partial<Record<"tab" | "ss" | "nv" | "nhom" | "kenh" | "loai" | "tt" | "tay" | "q" | "sap" | "trang" | "khach" | "sp" | "tinh" | "tu", string>>;
+
+/** Tao link trong trang, giu cac bo loc dang chon. Bo so trang va man hinh truoc (`tu`) tru khi truyen lai. */
+export function taoUrl(sp: ThamSo) {
+  return (thay: Record<string, string>) => {
+    const p = new URLSearchParams();
+    for (const [k, v] of Object.entries({ ...sp, trang: "", tu: "", ...thay })) if (v) p.set(k, v);
+    return `/ke-hoach-2027?${p.toString()}`;
+  };
+}
 
 const f0 = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 0 });
 const f1 = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1 });

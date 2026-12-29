@@ -67,7 +67,7 @@ export default function BangGom({
                 <tr key={r.ma ?? "?"} className="border-t border-slate-100 text-slate-700 hover:bg-slate-50">
                   <td className="min-w-60 px-3 py-2">
                     <Link
-                      href={url(theo === "nv" ? { nv: r.ma ?? "", tab: "chi-tiet" } : sp ? { sp: r.ma ?? "", tab: "chi-tiet" } : { khach: r.ma ?? "", tab: "chi-tiet" })}
+                      href={url(theo === "nv" ? { nv: r.ma ?? "", tab: "chi-tiet" } : sp ? { sp: r.ma ?? "", q: "", tab: "tong-quan" } : { khach: r.ma ?? "", tab: "chi-tiet" })}
                       className="font-medium text-blue-700 hover:underline"
                     >
                       {r.ten ?? r.ma ?? "Chưa rõ"}

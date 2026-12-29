@@ -77,7 +77,7 @@ export default async function TeamPage() {
                 <span className="shrink-0 text-[var(--muc)]">
                   <IconUsers className="h-6 w-6" />
                 </span>
-                <div className="min-w-0">
+                <div className="flex min-w-0 flex-wrap items-baseline gap-x-3">
                   <h2 className="tieu-de truncate text-base font-bold text-slate-900">
                     ASM: {ghepTenMa(asm, asmCodeByName.get(asm))}
                   </h2>

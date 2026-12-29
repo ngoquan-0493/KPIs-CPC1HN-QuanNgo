@@ -21,7 +21,7 @@ function TheLoc({ nhan, ten, onBo }: { nhan: string; ten: string; onBo: () => vo
 }
 
 // Thanh loc dung chung cho cac tab. Moi bo loc la 1 query param, doi bo loc thi ve trang 1.
-export default function BoLoc({ nv, laAsm, chiTiet, coSo, tenSp, tenKhach }: { nv: Nv[]; laAsm: boolean; chiTiet: boolean; coSo: boolean; tenSp: string | null; tenKhach: string | null }) {
+export default function BoLoc({ nv, laAsm, chiTiet, coSo, dsTinh, tenSp, tenKhach }: { nv: Nv[]; laAsm: boolean; chiTiet: boolean; coSo: boolean; dsTinh: string[]; tenSp: string | null; tenKhach: string | null }) {
   const { thamSo: sp, doi: doiThamSo } = useDieuHuong();
   const ss = sp.get("ss") ?? "";
   const dsSs = [...new Map(nv.map((n) => [n.ma_ss, n.ten_ss])).entries()];
@@ -47,13 +47,13 @@ export default function BoLoc({ nv, laAsm, chiTiet, coSo, tenSp, tenKhach }: { n
       ))}
     </select>
   );
-  const dangLoc = ["ss", "nv", "nhom", "kenh", "loai", "tt", "tay", "q", "khach", "sp"].some((k) => sp.get(k));
+  const dangLoc = ["ss", "nv", "nhom", "kenh", "loai", "tt", "tay", "q", "khach", "sp", "tinh"].some((k) => sp.get(k));
 
   return (
     <div className="mb-4 flex flex-wrap items-center gap-2">
-      <OTimKiem bd={sp.get("q") ?? ""} onTim={(q) => doi({ q, khach: "", sp: "" })} onChon={(loai, ma) => doi({ q: "", khach: "", sp: "", [loai]: ma })} />
-      {sp.get("sp") && <TheLoc nhan="Sản phẩm" ten={tenSp ?? sp.get("sp")!} onBo={() => doi({ sp: "" })} />}
-      {sp.get("khach") && <TheLoc nhan="Khách" ten={tenKhach ?? sp.get("khach")!} onBo={() => doi({ khach: "" })} />}
+      <OTimKiem bd={sp.get("q") ?? ""} onTim={(q) => doi({ q, khach: "", sp: "", tu: "" })} onChon={(loai, ma) => doi({ q: "", khach: "", sp: "", tu: "", [loai]: ma, ...(loai === "sp" && !chiTiet ? { tab: "tong-quan" } : {}) })} />
+      {sp.get("sp") && <TheLoc nhan="Sản phẩm" ten={tenSp ?? sp.get("sp")!} onBo={() => doi({ sp: "", tu: "" })} />}
+      {sp.get("khach") && <TheLoc nhan="Khách" ten={tenKhach ?? sp.get("khach")!} onBo={() => doi({ khach: "", tu: "" })} />}
       {laAsm && (
         <select aria-label="Nhóm SS" value={ss} onChange={(e) => doi({ ss: e.target.value, nv: "" })} className={SELECT}>
           <option value="">Tất cả nhóm SS</option>
@@ -65,6 +65,7 @@ export default function BoLoc({ nv, laAsm, chiTiet, coSo, tenSp, tenKhach }: { n
         </select>
       )}
       {nv.length > 1 && chon("nv", "Tất cả nhân viên", dsNv.map((n) => [n.ma, n.ten]))}
+      {chon("tinh", "Tất cả tỉnh", [...dsTinh.map((t): [string, string] => [t, t]), ["?", "Chưa rõ tỉnh"]])}
       {chon("nhom", "Nhóm sản phẩm", [["A", "Nhóm A"], ["B", "Nhóm B"], ["C", "Nhóm C"]])}
       {chon("kenh", "Tất cả kênh", KENH.map((k) => [k, k]))}
       {chon("loai", "Xu hướng", XU_HUONG.map((k) => [k, k]))}
@@ -82,7 +83,7 @@ export default function BoLoc({ nv, laAsm, chiTiet, coSo, tenSp, tenKhach }: { n
       {dangLoc && (
         <button
           type="button"
-          onClick={() => doi({ ss: "", nv: "", nhom: "", kenh: "", loai: "", tt: "", tay: "", q: "", khach: "", sp: "" })}
+          onClick={() => doi({ ss: "", nv: "", nhom: "", kenh: "", loai: "", tt: "", tay: "", q: "", khach: "", sp: "", tinh: "", tu: "" })}
           className="cursor-pointer rounded-xl px-2.5 py-1.5 text-sm font-medium text-blue-700 hover:bg-blue-50"
         >
           Bỏ lọc
